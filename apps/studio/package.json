@@ -1,0 +1,31 @@
+{
+  "name": "@ripple/studio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3100",
+    "build": "next build",
+    "start": "next start --port 3100",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ripple/core": "*",
+    "@ripple/localized-broll": "*",
+    "@ripple/pipeline-ugc": "*",
+    "@ripple/static-to-motion": "*",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "^0.34.0",
+    "zod": "^4.6.7",
+    "@ripple/design": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

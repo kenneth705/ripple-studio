@@ -1,0 +1,53 @@
+{
+  "_note": "Endpoint ids copied exactly from the fal MCP (recommend_model / search_models / get_model_schema, 2026-11-30). `tasks` feed the core `models` ctx override; the rest are used via endpoint_id.",
+  "tasks": {
+    "llm_text": "openrouter/router",
+    "image_gen": "google/nano-banana-2.1",
+    "image_edit": "google/nano-banana-2.1/edit",
+    "tts": "elevenlabs/tts/eleven-v4",
+    "talking_head": "heygen/avatar-6/image-to-video"
+  },
+  "speech_to_text": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+  "llm_model": "anthropic/claude-sonnet-5",
+  "candidates_tried": {
+    "talking_head": [
+      "heygen/avatar-6/image-to-video",
+      "heygen/avatar-6/turbo/image-to-video",
+      "fal-ai/kling-video/v1/standard/ai-avatar"
+    ]
+  },
+  "voices": {
+    "_note": "Voice follows the presenter, not the beat: presenterGender(params.presenter) picks male/female (first gendered word in the description wins; none -> male). Both skit presenters are the same person, so they share one voice; only stability differs (a 0.4, b 0.55). Names checked against the elevenlabs/tts/eleven-v4 schema (2026-11-30).",
+    "male": "Adam",
+    "female": "Rachel"
+  },
+  "voice_catalog": {
+    "_note": "Creator voice choices (params.creator.voice). Names from the elevenlabs/tts/eleven-v4 schema examples (2026-12-02); Adam/Rachel are the auto defaults.",
+    "voices": [
+      { "id": "Rachel", "gender": "female", "label": "Rachel · warm, calm" },
+      { "id": "Sarah", "gender": "female", "label": "Sarah · soft, confident" },
+      { "id": "Jessica", "gender": "female", "label": "Jessica · bright, young" },
+      { "id": "Laura", "gender": "female", "label": "Laura · upbeat" },
+      { "id": "Charlotte", "gender": "female", "label": "Charlotte · smooth" },
+      { "id": "Lily", "gender": "female", "label": "Lily · British, warm" },
+      { "id": "Adam", "gender": "male", "label": "Adam · deep, steady" },
+      { "id": "Brian", "gender": "male", "label": "Brian · deep, friendly" },
+      { "id": "Chris", "gender": "male", "label": "Chris · casual" },
+      { "id": "Eric", "gender": "male", "label": "Eric · smooth, trustworthy" },
+      { "id": "Liam", "gender": "male", "label": "Liam · young, energetic" },
+      { "id": "George", "gender": "male", "label": "George · British, warm" },
+      { "id": "River", "gender": "neutral", "label": "River · relaxed, neutral" }
+    ]
+  },
+  "pricing_usd": {
+    "_note": "Estimates from fal get_pricing (units are ambiguous for some endpoints, so cost_usd is an estimate, not a bill).",
+    "openrouter/router": { "per": "call", "usd": 0.01 },
+    "google/nano-banana-2.1": { "per": "call", "usd": 0.08 },
+    "google/nano-banana-2.1/edit": { "per": "call", "usd": 0.08 },
+    "elevenlabs/tts/eleven-v4": { "per": "1000_chars", "usd": 0.08 },
+    "fal-ai/elevenlabs/speech-to-text/scribe-v2": { "per": "minute", "usd": 0.008 },
+    "heygen/avatar-6/image-to-video": { "per": "second", "usd": 0.05 },
+    "heygen/avatar-6/turbo/image-to-video": { "per": "second", "usd": 0.05 },
+    "fal-ai/kling-video/v1/standard/ai-avatar": { "per": "second", "usd": 0.0562 }
+  }
+}

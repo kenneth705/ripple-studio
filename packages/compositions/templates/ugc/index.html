@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- AUTHORED ROOT (9:16). -->
+<!-- ugc: 20 s UGC-style spot. format = "2015-vs-2026" (alternating then/now skit: monochrome 2015 beats,
+     mono-to-colour 2026 beats, year chips, persistent headline box) or "direct-to-camera" (one presenter
+     talking straight to camera, headline as a 3.5 s hook). Four presenter clip slots with jump cuts and big
+     captions, a product insert (payroll card) in beat 4, branded end card, and the synthetic-media disclosure
+     over every frame. "creator-with-broll" = direct-to-camera with B-roll cutaway beats (scene_kinds) and no
+     product insert. Variables come from template.json (scripts/build.mjs writes them here and derives
+     index-4x5.html / index-1x1.html). -->
+<html lang="en" data-aspect="9x16" data-composition-variables='[
+      {"id":"format","type":"enum","label":"Format","default":"2015-vs-2026","options":[{"value":"2015-vs-2026","label":"2015 vs 2026 skit"},{"value":"direct-to-camera","label":"Direct to camera"},{"value":"creator-with-broll","label":"Creator with B-roll"}],"description":"2015-vs-2026: beats 1+3 are the 2015 half (monochrome, grey year chip), beats 2+4 the 2026 half (mono-to-colour wipe, plum chip). direct-to-camera: no chips, full colour, headline only as a 3.5 s hook. creator-with-broll: like direct-to-camera, but the beats named \"cutaway\" in scene_kinds play B-roll under the creator&#39;s voice, and beat 4 has no product insert."},
+      {"id":"scene_1_media","type":"string","label":"Presenter clip 1 (2015 / opener)","default":"assets/placeholder/presenter-placeholder-1.mp4","description":"9:16 talking head with its own lip-synced audio track. >= 4 s."},
+      {"id":"scene_2_media","type":"string","label":"Presenter clip 2 (2026)","default":"assets/placeholder/presenter-placeholder-2.mp4","description":"With audio. >= 4 s."},
+      {"id":"scene_3_media","type":"string","label":"Presenter clip 3 (2015)","default":"assets/placeholder/presenter-placeholder-3.mp4","description":"With audio. >= 4 s."},
+      {"id":"scene_4_media","type":"string","label":"Presenter clip 4 (2026 + product)","default":"assets/placeholder/presenter-placeholder-4.mp4","description":"With audio. >= 4 s. Shrinks to picture-in-picture at 1.05 s for the product insert."},
+      {"id":"scene_kinds","type":"string","label":"Beat kinds","default":"presenter,presenter,presenter,presenter","description":"Comma list, one per beat: presenter (talking head, jump-cut punch-in) or cutaway (B-roll with the voice-over baked in: centred, slow push)."},
+      {"id":"music_src","type":"string","label":"Music bed (ducked under voice)","default":"assets/placeholder/music-placeholder-30s.m4a"},
+      {"id":"logo_inverse_src","type":"string","label":"Logo (end card)","default":"assets/brand/logo/rippling-logo-inverse.png"},
+      {"id":"headline","type":"string","label":"Headline text box","default":"Working in 2015 vs. Working in 2026"},
+      {"id":"year_then","type":"string","label":"Then chip","default":"2015"},
+      {"id":"year_now","type":"string","label":"Now chip","default":"2026"},
+      {"id":"caption_1","type":"string","label":"Caption, beat 1","default":"Onboarding a new hire: *six* spreadsheets","description":"Grouped 3 words at a time. *word* = highlight."},
+      {"id":"caption_1_words","type":"string","label":"Word timings, beat 1","default":"","description":"Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_1 is spread evenly."},
+      {"id":"caption_2","type":"string","label":"Caption, beat 2","default":"One click. Everything’s *done*."},
+      {"id":"caption_2_words","type":"string","label":"Word timings, beat 2","default":"","description":"Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_2 is spread evenly."},
+      {"id":"caption_3","type":"string","label":"Caption, beat 3","default":"Payroll day means *panic* mode"},
+      {"id":"caption_3_words","type":"string","label":"Word timings, beat 3","default":"","description":"Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_3 is spread evenly."},
+      {"id":"caption_4","type":"string","label":"Caption, beat 4 (first second only)","default":"Payroll? *Approved.*","description":"Shown 0.15-1.0 s before the product insert: keep it to 2-3 words."},
+      {"id":"caption_4_words","type":"string","label":"Word timings, beat 4","default":"","description":"Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_4 is spread evenly."},
+      {"id":"disclosure","type":"string","label":"AI disclosure badge","default":"AI-generated · fictional presenter","description":"Always on screen (params.synthetic_disclosure is always true). The pipeline always sets it: the approved disclosure when it says AI (a real, uploaded person is never called fictional), else the default for who speaks (AI-generated presenter / AI-generated video / AI-generated · fictional presenter), so an empty approved disclosure never blocks a run."},
+      {"id":"payroll_title","type":"string","label":"Product insert: card title","default":"Global payroll · Dec 15"},
+      {"id":"payroll_amount","type":"string","label":"Product insert: amount","default":"$248,310.42"},
+      {"id":"payroll_meta","type":"string","label":"Product insert: detail line","default":"142 employees · 6 countries"},
+      {"id":"payroll_status","type":"string","label":"Product insert: status","default":"Approved"},
+      {"id":"end_line","type":"string","label":"End card line","default":"Work like it’s 2026."},
+      {"id":"end_tagline","type":"string","label":"End card tagline","default":"Global HR & Payroll · IT · Finance"},
+      {"id":"cta_text","type":"string","label":"CTA","default":"Try Rippling"},
+      {"id":"cta_url","type":"string","label":"CTA URL (shown)","default":"rippling.com"},
+      {"id":"brand_primary","type":"color","label":"Brand primary","default":"#7a005d"},
+      {"id":"brand_secondary","type":"color","label":"Brand secondary","default":"#e7afef"},
+      {"id":"brand_accent","type":"color","label":"Brand accent","default":"#f0a030"},
+      {"id":"brand_text","type":"color","label":"Brand text","default":"#1b1b1f"},
+      {"id":"logo_src","type":"string","label":"Logo","default":"assets/brand/logo/rippling-logo.png","description":"End card on a light brand ground."},
+      {"id":"brand_primary_deep","type":"color","label":"Brand gradient floor","default":"#4a0039"},
+      {"id":"brand_primary_light","type":"color","label":"Brand gradient highlight","default":"#a8327f"},
+      {"id":"brand_show_logo","type":"boolean","label":"Show brand logo","default":true},
+      {"id":"brand_end_card","type":"enum","label":"End card","default":"full","options":[{"value":"full","label":"Line, logo, tagline and CTA"},{"value":"cta","label":"CTA only"}]}
+    ]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/brand/vendor/gsap.min.js"></script>
+    <script src="assets/brand/motion.js"></script>
+    <link rel="stylesheet" href="assets/brand/brand.css" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #111111; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+      /* Shared beat classes (root CSS is not scoped, so the beat scenes use these). */
+      .ug-frame { position: absolute; inset: 0; overflow: hidden; background: #222; }
+      .ug-move { position: absolute; inset: 0; }
+      .ug-media { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+      .ug-mono { position: absolute; inset: 0; background: #8a8a8a; mix-blend-mode: saturation; }
+      .ug-chip {
+        position: absolute; left: var(--rp-pad); top: var(--ug-chip-top);
+        padding: 0.3em 0.75em 0.34em; border-radius: 999px; font-family: var(--rp-font); font-weight: 800;
+        font-size: var(--rp-fs-h3); letter-spacing: -0.02em; line-height: 1;
+      }
+      .ug-chip--then { background: #e9e6e1; color: #2a2a2a; }
+      .ug-chip--now { background: var(--brand_primary, #7a005d); color: #fff; }
+      .ug-caps { position: absolute; left: var(--rp-pad); right: var(--rp-pad); bottom: var(--ug-cap-bottom); height: 0; overflow: visible; }
+      .ug-cap { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: var(--ug-cap-fs); line-height: 1.22; text-wrap: balance; text-shadow: none; }
+      /* creator-with-broll: no product insert card (u4 sets the class; the B-roll cutaway shows the product). */
+      html.ug-no-insert #rp-ui-payroll { opacity: 0 !important; }
+      .ug-cap-box { background: rgba(20, 0, 15, 0.74); border-radius: 0.2em; padding: 0.04em 0.28em 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      html[data-aspect="9x16"] { --ug-head-top: 200px; --ug-chip-top: 380px; --ug-cap-bottom: 560px; --ug-cap-fs: 86px; --ug-pip-clip: inset(4% 6% 54% 6% round 44px); --ug-card-y: 760px; --ug-card-pad-l: 0px; --ug-card-w: 860px; --disc-top: 380px; }
+      html[data-aspect="4x5"] { --ug-head-top: 56px; --ug-chip-top: 236px; --ug-cap-bottom: 150px; --ug-cap-fs: 72px; --ug-pip-clip: inset(15% 50% 9% 5% round 36px); --ug-card-y: 120px; --ug-card-pad-l: 520px; --ug-card-w: 560px; --disc-top: 236px; }
+      html[data-aspect="1x1"] { --ug-head-top: 44px; --ug-chip-top: 186px; --ug-cap-bottom: 110px; --ug-cap-fs: 64px; --ug-pip-clip: inset(16% 50% 7% 5% round 32px); --ug-card-y: 110px; --ug-card-pad-l: 520px; --ug-card-w: 520px; --disc-top: 186px; }
+    </style>
+    <script src="assets/ugc-beat.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920">
+      <!-- Presenter beats -->
+      <div id="u1" data-composition-id="u1" data-composition-src="compositions/u1.html" data-start="0" data-duration="4"
+        data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 1"></div>
+      <div id="u2" data-composition-id="u2" data-composition-src="compositions/u2.html" data-start="4" data-duration="4"
+        data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 1"></div>
+      <div id="u3" data-composition-id="u3" data-composition-src="compositions/u3.html" data-start="8" data-duration="4"
+        data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 1"></div>
+      <div id="u4" data-composition-id="u4" data-composition-src="compositions/u4.html" data-start="12" data-duration="4"
+        data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 1"></div>
+
+      <!-- Headline box + product insert -->
+      <div id="hud" data-composition-id="hud" data-composition-src="compositions/hud.html" data-start="0" data-duration="16"
+        data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 3"></div>
+      <div id="rp-ui-payroll" data-composition-id="rp-ui-payroll" data-composition-src="assets/brand/blocks/payroll-card.html"
+        data-start="13.2" data-duration="2.8" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"
+        style="z-index: 3; --blk-y: var(--ug-card-y); --blk-pad-l: var(--ug-card-pad-l); --rp-card-w: var(--ug-card-w)"></div>
+
+      <!-- End card, then the disclosure above everything for the whole video -->
+      <div id="rp-end-card" data-composition-id="rp-end-card" data-composition-src="assets/brand/blocks/end-card.html"
+        data-start="15.6" data-duration="4.4" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 4"></div>
+      <div id="rp-disclosure" data-composition-id="rp-disclosure" data-composition-src="assets/brand/blocks/disclosure-badge.html"
+        data-start="0" data-duration="20" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 9"></div>
+
+      <audio id="music" class="clip" data-start="0" data-duration="20" data-track-index="7" data-volume="0.25"
+        data-fade-in="0.3" data-fade-out="1.5" data-var-src="music_src" src="assets/placeholder/music-placeholder-30s.m4a"></audio>
+    </div>
+    <script>
+      RP.publish();
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

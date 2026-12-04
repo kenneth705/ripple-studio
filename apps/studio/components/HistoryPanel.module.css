@@ -1,0 +1,78 @@
+.wrap { display: flex; flex-direction: column; gap: 8px; }
+.search { height: 30px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.row {
+  display: flex; gap: 10px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+  transition: border-color .12s;
+}
+.row:hover { border-color: var(--border-strong); }
+.row[data-current] { border-color: var(--accent-ring); box-shadow: 0 0 0 1px var(--accent-soft); }
+
+.thumb {
+  flex: none; width: 44px; height: 55px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer;
+  background: var(--media-bg); display: block;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb:disabled { cursor: not-allowed; }
+.blank {
+  display: block; width: 100%; height: 100%;
+  background: repeating-linear-gradient(135deg, var(--surface-3), var(--surface-3) 3px, var(--surface-2) 3px, var(--surface-2) 6px);
+}
+
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.name { flex: 1; min-width: 0; font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.meta { font-size: 11px; color: var(--muted); }
+
+.menuWrap { position: relative; flex: none; }
+.menuBtn { width: 24px; height: 22px; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 140px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column;
+}
+.menu button {
+  display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 7px 8px; border-radius: 6px;
+  text-align: left; cursor: pointer; color: var(--text-2); font-size: 12.5px;
+}
+.menu button:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+.menu button:disabled { opacity: .45; cursor: not-allowed; }
+
+.confirm { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--text-2); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 11.5px; font-weight: 500;
+  cursor: pointer; transition: border-color .12s, color .12s, background .12s;
+}
+.chip:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+.chip:disabled { opacity: .55; cursor: not-allowed; }
+.chip[data-current] { border-color: var(--accent-ring); background: var(--accent-soft); color: var(--text); }
+.chip[aria-expanded="true"] { border-color: var(--border-strong); color: var(--text); }
+.count {
+  min-width: 15px; height: 14px; padding: 0 4px; border-radius: 7px; background: var(--surface-3); color: var(--text-2);
+  font-size: 10px; line-height: 14px; text-align: center;
+}
+
+.tick {
+  width: 13px; height: 13px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ok); color: #fff;
+}
+.dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted); }
+.dot.rendered { background: var(--ok); }
+.dot.running { background: var(--info); animation: pulse 1s ease-in-out infinite alternate; }
+.dot.failed { background: var(--err); }
+.dot.ready { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+
+.nodes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.node {
+  position: relative; width: 34px; height: 42px; padding: 0; border: 1px solid var(--border); border-radius: 5px; overflow: hidden;
+  background: var(--media-bg); cursor: pointer;
+}
+.node img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.node:hover:not(:disabled) { border-color: var(--border-strong); }
+.node[data-current] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-ring); }
+.nodeTick { position: absolute; right: 2px; bottom: 2px; }
+@keyframes pulse { to { opacity: .35; } }

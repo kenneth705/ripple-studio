@@ -1,0 +1,35 @@
+<!--
+  Synthetic-media disclosure badge (brand block). Required on every UGC render: keep its host over the
+  whole video, above every other layer.
+  Host id / data-composition-id: rp-disclosure.  src: assets/brand/blocks/disclosure-badge.html
+  Binds ROOT variable: disclosure (e.g. "AI-generated presenter").
+  Placement: top-right inside the title-safe box; host style vars --disc-top / --disc-right override.
+  On screen from frame 0 (no entrance), so no frame ships without it.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    #dc-pill {
+      position: absolute; top: var(--disc-top, var(--rp-safe-top)); right: var(--disc-right, var(--rp-pad));
+      display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px 13px 16px; border-radius: 999px;
+      background: rgba(20, 0, 15, 0.72); border: 2px solid rgba(255, 255, 255, 0.28);
+      font-family: var(--rp-font); font-weight: 650; font-size: var(--rp-fs-ui-sm); line-height: 1.15; color: #fff;
+      max-width: var(--disc-max-w, 54%); border-radius: 28px; /* long approved disclosures wrap instead of running into the left-side chips */
+    }
+    #dc-icon { width: 30px; height: 30px; flex: none; }
+  </style>
+  <div id="root" data-composition-id="rp-disclosure">
+    <div id="dc-pill">
+      <svg id="dc-icon" viewBox="0 0 24 24"><path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z" style="fill: var(--brand_secondary, #e7afef)" /></svg>
+      <span id="dc-text" data-var-text="disclosure">AI-generated presenter</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      // Static by design: a disclosure never animates in. Empty timeline keeps the scene contract.
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#dc-pill", { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+      window.__timelines["rp-disclosure"] = tl;
+    })();
+  </script>
+</template>

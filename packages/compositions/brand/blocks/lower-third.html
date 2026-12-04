@@ -1,0 +1,44 @@
+<!--
+  Rippling lower third (brand block). Transparent root; sits in the bottom band above platform UI.
+  Host id / data-composition-id: rp-lower-third.  src: assets/brand/blocks/lower-third.html
+  Binds ROOT variables: lower_third_title, lower_third_subtitle, brand_primary.
+  Adapted from registry lt-soft-pill (white pill, dot, two lines) with a brand-colour accent dot and the brand font.
+  Beat: pill scales up from its lower-left anchor (0.1 s), lines settle; it exits over the last 0.4 s of a
+  4 s slot. For another slot length, keep the slot at 4 s or edit EXIT below.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #lt3-wrap { position: absolute; left: var(--rp-pad); bottom: calc(var(--rp-safe-bottom) + 20px); }
+    #lt3-pill {
+      display: flex; align-items: center; gap: 22px; background: #fff; border-radius: 999px;
+      padding: 20px 42px 22px 26px; box-shadow: 0 16px 46px color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 22%, transparent); transform-origin: 0% 100%;
+      font-family: var(--rp-font);
+    }
+    #lt3-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--brand_primary, #7a005d); flex: none; }
+    #lt3-title { font-size: var(--rp-fs-h3); font-weight: 700; color: var(--rp-ink); line-height: 1.04; letter-spacing: -0.02em; white-space: nowrap; }
+    #lt3-sub { font-size: var(--rp-fs-ui-sm); font-weight: 500; color: var(--rp-ink-2); line-height: 1.2; margin-top: 4px; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="rp-lower-third">
+    <div id="lt3-wrap">
+      <div id="lt3-pill">
+        <div id="lt3-dot"></div>
+        <div>
+          <div id="lt3-title" data-var-text="lower_third_title">Singapore</div>
+          <div id="lt3-sub" data-var-text="lower_third_subtitle">Global HR &amp; Payroll</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var EXIT = 3.6;
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#lt3-pill", { scale: 0.88, y: 18, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.5)" }, 0.1);
+      tl.fromTo("#lt3-dot", { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, 0.4);
+      tl.fromTo(["#lt3-title", "#lt3-sub"], { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", stagger: 0.08 }, 0.42);
+      tl.to("#lt3-pill", { scale: 0.94, y: 14, opacity: 0, duration: 0.3, ease: "power2.in" }, EXIT);
+      window.__timelines["rp-lower-third"] = tl;
+    })();
+  </script>
+</template>

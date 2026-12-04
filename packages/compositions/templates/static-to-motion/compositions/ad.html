@@ -1,0 +1,374 @@
+<!--
+  static-to-motion / scene "ad": the layered static ad brought to life. One file for all three aspects
+  (layout keyed on html[data-aspect]); behaviour keyed on the root variable `treatment`:
+    subtle           gentle gradient drift + text reveals; the ad assembles in place.
+    product          product hero: opens big and centred with a light sweep, travels to its spot, parallax.
+    reinterpretation kinetic type on the brand ground, iris into the scene, directional wipe into the ad;
+                     optional image-to-video background (use_bg_video + bg_video_src).
+  Every treatment ends on the same resting layout: the original static ad, so the last frame matches the source.
+  Layers (root variables): background_src, product_src, headline, subhead, body, signoff, offer, offer_detail,
+  disclosure (all copy but headline is optional: empty = taken out of the layout; no offer = no badge), logo_src, logo_inverse_src (reinterpretation 4:5/1:1), bg_video_src, use_bg_video. Wrap a word in *asterisks* to set it bold (subhead/body)
+  or in the highlight colour (kinetic lines).
+  Legibility (set per aspect by the pipeline from the measured background, defaults = the authored look): copy_tone
+  (dark|light), copy_treatment (none|shadow|scrim|panel) + copy_scrim (fill opacity), logo_tone (auto|brand|inverse),
+  logo_backing, bg_pos_y (background focus). The scrim/panel are sized from the copy block as laid out. Inks
+  (headline_ink, copy_ink, kinetic_ink, kinetic_hl_ink, kinetic_over_ink + kinetic_over_shadow) are colours checked
+  against that backing; "" keeps the authored colour.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--brand_background, #ffffff); }
+
+    /* ---------- background ---------- */
+    #ad-bg, #ad-bgv { position: absolute; inset: 0; overflow: hidden; }
+    #ad-bg-move { position: absolute; inset: -4%; }
+    #ad-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+    #ad-bgv { opacity: 0; } /* script shows it when use_bg_video is true */
+    #ad-bg-video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+    #ad-bgv-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.75) 38%, rgba(255,255,255,0) 62%); }
+
+    /* ---------- product ---------- */
+    .ad-fill { position: absolute; inset: 0; }
+    #ad-glow { position: absolute; }
+    .ad-glow-paint {
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 244, 228, 0.95) 0%, rgba(255, 220, 190, 0.45) 35%, rgba(255, 255, 255, 0) 70%);
+    }
+    #ad-product { position: absolute; }
+    #ad-product-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 30px 40px color-mix(in srgb, var(--brand_primary_deep, #4a0039) 28%, transparent)); }
+    #ad-shine {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%, rgba(255,255,255,0) 100%);
+      background-size: 300% 100%; background-position: 100% 0;
+      -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center; mix-blend-mode: overlay; opacity: 0;
+    }
+
+    /* ---------- legibility backing (sized + shown by the script) ---------- */
+    /* display:none until used, so the authored look renders exactly as before (no extra compositor layers). */
+    #ad-scrim { position: absolute; display: none; left: 0; right: 0; top: 0; height: 0; opacity: 0; pointer-events: none; }
+    #ad-logo-back { position: absolute; display: none; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; border-radius: 50%; }
+    #ad-panel { position: absolute; display: none; left: 0; top: 0; width: 0; height: 0; opacity: 0; border-radius: 44px; pointer-events: none; }
+
+    /* ---------- copy ---------- */
+    #ad-copy { position: absolute; display: flex; flex-direction: column; }
+    #ad-headline { margin-bottom: 0.32em; }
+    #ad-subhead, #ad-body { margin-bottom: 0.62em; }
+    #ad-subhead .rp-hl, #ad-body .rp-hl { font-weight: 780; }
+    #ad-signoff { font-family: var(--rp-font); font-weight: 720; font-size: var(--rp-fs-body); letter-spacing: -0.02em; color: var(--brand_text, #1b1b1f); }
+    #ad-fine { margin-top: 1.6em; max-width: var(--ad-fine-w, 420px); }
+    #ad-logo, #ad-logo-inv { position: absolute; height: auto; }
+    #ad-logo-inv { display: none; } /* script shows it instead of #ad-logo when the logo sits on a dark ground */
+
+    /* ---------- badge ---------- */
+    #ad-badge { position: absolute; }
+    /* 16% padding keeps the text square inside the circle (its corners sit at ~0.48 of the diameter from the centre). */
+    #ad-badge-move { width: 100%; height: 100%; padding: 16%; box-sizing: border-box; overflow: hidden; }
+    #ad-offer { font-size: 1em; }
+    #ad-offer-detail { font-size: 28px; font-weight: 600; margin-top: 0.35em; letter-spacing: 0; opacity: 0.92; }
+
+    /* ---------- kinetic layer (reinterpretation only) ---------- */
+    #ad-kin { position: absolute; inset: 0; display: none; } /* script shows it for reinterpretation */
+    #ad-kin-ground {
+      position: absolute; inset: 0;
+      background: radial-gradient(90% 60% at 50% 110%, color-mix(in srgb, var(--brand_accent, #f0a030) 35%, transparent) 0%, color-mix(in srgb, var(--brand_accent, #f0a030) 0%, transparent) 60%), var(--brand_primary, #7a005d);
+    }
+    .ad-kin-line {
+      position: absolute; left: var(--rp-pad); right: var(--rp-pad); top: 0; bottom: 0;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-family: var(--rp-font); font-weight: 800; font-size: var(--rp-fs-hero); line-height: 0.98; letter-spacing: -0.045em; color: #fff;
+    }
+    .ad-kin-line > div { width: 100%; }
+    .ad-kin-line .rp-w { margin: 0 0.06em; }
+    .ad-kin-line .rp-hl { color: var(--brand_secondary, #e7afef); }
+    #ad-kin-2 { color: #fff; }
+
+    /* Per-aspect placement comes from custom properties set in the root (the index.html style block, keyed on
+       html[data-aspect]); scene CSS is scoped by the runtime, so html[...] selectors cannot live here. */
+    #ad-logo, #ad-logo-inv { left: var(--ad-logo-l, auto); right: var(--ad-logo-r, auto); top: var(--ad-logo-t, auto); bottom: var(--ad-logo-b, auto); width: var(--ad-logo-w, 300px); }
+    #ad-copy  { left: var(--ad-copy-l, auto); right: var(--ad-copy-r, auto); top: var(--ad-copy-t, auto); width: var(--ad-copy-w, auto); }
+    #ad-headline { font-size: var(--ad-head-fs, var(--rp-fs-h1)); }
+    #ad-body  { display: var(--ad-body-display, block); }
+    #ad-product { left: var(--ad-prod-l, auto); right: var(--ad-prod-r, auto); top: var(--ad-prod-t, auto); width: var(--ad-prod-w, 600px); height: var(--ad-prod-h, 530px); }
+    #ad-glow  { left: var(--ad-glow-l, auto); right: var(--ad-glow-r, auto); top: var(--ad-glow-t, auto); width: var(--ad-glow-w, 900px); height: var(--ad-glow-h, 860px); }
+    #ad-badge { left: var(--ad-badge-l, auto); right: var(--ad-badge-r, auto); top: var(--ad-badge-t, auto); width: var(--ad-badge-s, 240px); height: var(--ad-badge-s, 240px); font-size: var(--ad-badge-fs, 48px); }
+  </style>
+
+  <div id="root" data-composition-id="ad">
+    <div id="ad-bg"><div id="ad-bg-move"><div id="ad-bg-par" class="ad-fill"><div id="ad-bg-kin" class="ad-fill"><img id="ad-bg-img" data-var-src="background_src" src="assets/placeholder/product-bg.svg" alt="" /></div></div></div></div>
+    <div id="ad-bgv">
+      <video id="ad-bg-video" class="clip" data-start="0" data-duration="7.15" data-track-index="1" muted playsinline data-var-src="bg_video_src" src="assets/placeholder/bg-video-placeholder.mp4"></video>
+      <div id="ad-bgv-scrim"></div>
+    </div>
+
+    <div id="ad-scrim"></div>
+    <div id="ad-panel"></div>
+    <div id="ad-glow" data-layout-allow-overflow><div id="ad-glow-a" class="ad-fill"><div id="ad-glow-b" class="ad-fill"><div id="ad-glow-c" class="ad-fill ad-glow-paint"></div></div></div></div>
+    <div id="ad-product" data-layout-allow-overflow>
+      <div id="ad-product-move" class="ad-fill"><div id="ad-product-hero" class="ad-fill"><div id="ad-product-kin" class="ad-fill">
+        <img id="ad-product-img" data-var-src="product_src" src="assets/placeholder/product-cutout.png" alt="" />
+        <div id="ad-shine"></div>
+      </div></div></div>
+    </div>
+
+    <div id="ad-copy">
+      <div id="ad-headline" class="rp-headline">Hey there! 👋</div>
+      <div id="ad-subhead" class="rp-body">We'll send you a *FREE* pair of Earbuds after your first Rippling demo — a thank-you for your time.</div>
+      <div id="ad-body" class="rp-body">See how Rippling replaces disconnected tools with one system. Eliminate busywork and save hours every week.</div>
+      <div id="ad-signoff" data-var-text="signoff">The team @Rippling</div>
+      <div id="ad-fine" class="rp-fine" data-var-text="disclosure">Additional terms at app.rippling.com/legal/promoterms. Rippling is a workforce software provider. 430 California St., SF, CA 94104.</div>
+    </div>
+    <div id="ad-logo-back"></div>
+    <img id="ad-logo" data-var-src="logo_src" src="assets/brand/logo/rippling-logo.png" alt="Logo" />
+    <img id="ad-logo-inv" data-var-src="logo_inverse_src" src="assets/brand/logo/rippling-logo-inverse.png" alt="Logo" />
+
+    <div id="ad-badge">
+      <div id="ad-badge-move" class="rp-badge">
+        <div id="ad-offer" data-var-text="offer">Free Earbuds</div>
+        <div id="ad-offer-detail" data-var-text="offer_detail">after your demo</div>
+      </div>
+    </div>
+
+    <div id="ad-kin">
+      <div id="ad-kin-ground"></div>
+      <div id="ad-kin-1" class="ad-kin-line"><div id="ad-kin-1-text">Hey there! 👋</div></div>
+      <div id="ad-kin-2" class="ad-kin-line"><div id="ad-kin-2-text">Free Earbuds</div></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var R = window.RP;
+      var E = R.ease;
+      var T = R.get("treatment", "subtle");
+      var aspect = R.aspect();
+      var W = 1080, H = aspect === "9x16" ? 1920 : aspect === "4x5" ? 1350 : 1080;
+
+      // ---- copy from root variables (split for per-word motion) ----
+      var headW = R.splitWords(document.getElementById("ad-headline"), R.get("headline", "Hey there! 👋"));
+      var subW = R.splitWords(document.getElementById("ad-subhead"), R.get("subhead", ""));
+      var bodyW = R.splitWords(document.getElementById("ad-body"), R.get("body", ""));
+      var kin1W = R.splitWords(document.getElementById("ad-kin-1-text"), R.get("kinetic_line_1", R.get("headline", "")));
+      // Line 2 falls back to the offer, else the CTA (always set), so beat 2 is never blank on an ad without an offer.
+      var kin2W = R.splitWords(document.getElementById("ad-kin-2-text"), R.get("kinetic_line_2", R.get("offer", R.get("cta_text", ""))));
+      // Optional copy: an empty slot is taken out of the layout (no blank line, no stray margin, no empty badge).
+      function hideEmpty(id, varId) {
+        if (!String(R.get(varId, "")).trim()) document.getElementById(id).style.display = "none";
+      }
+      hideEmpty("ad-subhead", "subhead");
+      hideEmpty("ad-body", "body");
+      hideEmpty("ad-signoff", "signoff");
+      hideEmpty("ad-fine", "disclosure");
+      hideEmpty("ad-offer-detail", "offer_detail");
+      var hasBadge = !!String(R.get("offer", "")).trim();
+      // The badge only takes a short line (the pipeline shortens long offers): shrink its type until the text fits the
+      // circle, and drop the badge rather than let it spill out of the circle or the 90% safe frame, or cover the
+      // product or the logo.
+      // Layout boxes in scene pixels (offset geometry: unaffected by a scaled preview).
+      function boxOf(el) { return { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight }; }
+      function fitBadge() {
+        var b = document.getElementById("ad-badge"), mv = document.getElementById("ad-badge-move");
+        var over = function () { return mv.scrollHeight > mv.clientHeight + 1 || mv.scrollWidth > mv.clientWidth + 1; };
+        var fs = parseFloat(getComputedStyle(b).fontSize) || 48, min = Math.max(20, fs * 0.55);
+        while (fs > min && over()) { fs -= 2; b.style.fontSize = fs + "px"; }
+        if (over()) return false;
+        var r = boxOf(b), m = Math.round(Math.min(W, H) * 0.05);
+        if (r.l < m || r.t < m || r.r > W - m || r.b > H - m) return false;
+        return !["ad-product", "ad-logo", "ad-logo-inv"].some(function (id) {
+          var e = document.getElementById(id);
+          if (!e || !e.offsetWidth || !e.offsetHeight) return false;
+          var o = boxOf(e);
+          return o.l < r.r && o.r > r.l && o.t < r.b && o.b > r.t;
+        });
+      }
+      if (hasBadge) hasBadge = fitBadge();
+      if (!hasBadge) document.getElementById("ad-badge").style.display = "none";
+      if (T === "reinterpretation") document.getElementById("ad-kin").style.display = "block";
+      if (R.get("use_bg_video", false) === true) document.getElementById("ad-bgv").style.opacity = "1";
+      // Legibility (pipeline-measured per aspect; defaults keep the authored look).
+      var TONE = R.get("copy_tone", "dark") === "light" ? "light" : "dark";
+      var FX = String(R.get("copy_treatment", "none"));
+      var FXA = Math.max(0, Math.min(1, Number(R.get("copy_scrim", 0)) || 0));
+      var bgPosY = Number(R.get("bg_pos_y", 100));
+      if (isFinite(bgPosY) && bgPosY !== 100) document.getElementById("ad-bg-img").style.objectPosition = "50% " + Math.max(0, Math.min(100, bgPosY)) + "%";
+      var copyEl = document.getElementById("ad-copy");
+      if (TONE === "light") {
+        ["ad-headline", "ad-subhead", "ad-body", "ad-signoff", "ad-fine"].forEach(function (id) { document.getElementById(id).style.color = "#ffffff"; });
+      }
+      // Inks measured against the actual backing (plate, scrim or panel): a brand colour that does not read there is
+      // swapped for a darker shade of it / the brand text colour. "" = the authored colour.
+      var HEXC = /^#[0-9a-fA-F]{6}$/;
+      var ink = function (v, fb) { v = String(v == null ? "" : v); return HEXC.test(v) ? v : fb; };
+      var headInk = ink(R.get("headline_ink", ""), ""), copyInk = ink(R.get("copy_ink", ""), "");
+      if (headInk) document.getElementById("ad-headline").style.color = headInk;
+      if (copyInk) ["ad-subhead", "ad-body"].forEach(function (id) { document.getElementById(id).style.color = copyInk; });
+      var KIN_INK = ink(R.get("kinetic_ink", ""), "#ffffff"), KIN_HL = ink(R.get("kinetic_hl_ink", ""), "");
+      var KIN_OVER = ink(R.get("kinetic_over_ink", ""), R.get("brand_primary", "#7a005d"));
+      if (T === "reinterpretation") {
+        ["ad-kin-1", "ad-kin-2"].forEach(function (id) { document.getElementById(id).style.color = KIN_INK; });
+        if (KIN_HL) Array.prototype.forEach.call(document.querySelectorAll(".ad-kin-line .rp-hl"), function (el) { el.style.color = KIN_HL; });
+      }
+      if (FX !== "none") {
+        copyEl.style.textShadow = TONE === "light"
+          ? "0 2px 6px rgba(0, 0, 0, 0.45), 0 4px 26px rgba(0, 0, 0, 0.45)"
+          : "0 0 12px rgba(255, 255, 255, 0.85), 0 0 30px rgba(255, 255, 255, 0.55)";
+      }
+      // Logo colour: plum (logo_src) on the source ad's light ground. Reinterpretation swaps in a generated, often
+      // dark/saturated ground; where the logo sits at the bottom (4:5, 1:1) it lands on it, so use the white inverse.
+      // logo_tone (measured) overrides the template's guess.
+      var logoTone = String(R.get("logo_tone", "auto"));
+      var logoOnDark = logoTone === "inverse" ? true : logoTone === "brand" ? false : T === "reinterpretation" && aspect !== "9x16";
+      var LOGO = logoOnDark ? "#ad-logo-inv" : "#ad-logo";
+      var LOGO_FX = logoOnDark ? " drop-shadow(0px 3px 14px rgba(0, 0, 0, 0.45))" : "";
+      if (R.get("logo_backing", false) === true) LOGO_FX = logoOnDark ? " drop-shadow(0px 2px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0px 4px 22px rgba(0, 0, 0, 0.5))" : " drop-shadow(0px 0px 10px rgba(255, 255, 255, 0.95)) drop-shadow(0px 0px 26px rgba(255, 255, 255, 0.7))";
+      if (logoOnDark) { document.getElementById("ad-logo").style.display = "none"; document.getElementById("ad-logo-inv").style.display = "block"; }
+      var productSrc = R.get("product_src", "assets/placeholder/product-cutout.png");
+      var shine = document.getElementById("ad-shine");
+      shine.style.webkitMaskImage = "url('" + productSrc + "')";
+      shine.style.maskImage = "url('" + productSrc + "')";
+
+      // product rest box -> offsets to frame centre (static CSS layout, measured once)
+      var p = document.getElementById("ad-product");
+      // No badge: in 9:16 and 4:5 the product shares its row with the badge, so without one it centres in that row
+      // (glow follows) instead of leaving the badge's corner empty. 1:1 keeps the badge in the top corner: no change.
+      if (!hasBadge && aspect !== "1x1") {
+        var g = document.getElementById("ad-glow");
+        var dx = (W - p.offsetWidth) / 2 - p.offsetLeft;
+        g.style.left = g.offsetLeft + dx + "px"; g.style.right = "auto";
+        p.style.left = p.offsetLeft + dx + "px"; p.style.right = "auto";
+      }
+      var pw = p.offsetWidth, ph = p.offsetHeight;
+
+      // Backing behind the copy, sized from the laid-out copy block (and the logo when it sits just above it).
+      var INK = R.inkRgb ? R.inkRgb() : "20, 6, 18"; // brand ink (Rippling: 20, 6, 18)
+      var FILL = TONE === "light" ? INK : "255, 255, 255";
+      var cTop = copyEl.offsetTop, cBot = copyEl.offsetTop + copyEl.offsetHeight;
+      var cL = copyEl.offsetLeft, cR = copyEl.offsetLeft + copyEl.offsetWidth;
+      var lg = document.getElementById(LOGO.slice(1));
+      var lgShown = lg.offsetHeight > 0 && Math.abs(cTop - (lg.offsetTop + lg.offsetHeight)) < 220;
+      if (lgShown) { cTop = Math.min(cTop, lg.offsetTop); cL = Math.min(cL, lg.offsetLeft); }
+      // Logo backing: a soft vignette behind the mark (dark behind the white logo, light behind the brand one).
+      var LOGO_BACK = null;
+      if (R.get("logo_backing", false) === true && lg.offsetWidth > 0) {
+        var lb = document.getElementById("ad-logo-back");
+        lb.style.display = "block";
+        var lw = lg.offsetWidth, lh = lg.offsetHeight;
+        lb.style.left = lg.offsetLeft - lw * 0.22 + "px"; lb.style.top = lg.offsetTop - lh * 1.4 + "px";
+        lb.style.width = lw * 1.44 + "px"; lb.style.height = lh * 3.8 + "px";
+        lb.style.background = "radial-gradient(closest-side, rgba(" + (logoOnDark ? INK + ", 0.62" : "255, 255, 255, 0.85") + ") 0%, rgba(" + (logoOnDark ? INK + ", 0.35" : "255, 255, 255, 0.5") + ") 55%, rgba(" + (logoOnDark ? INK : "255, 255, 255") + ", 0) 100%)";
+        LOGO_BACK = "#ad-logo-back";
+      }
+      var BACK = null;
+      if (FX === "scrim") {
+        // Full-width band from the top edge: solid behind the copy, feathering out below it.
+        var sc = document.getElementById("ad-scrim");
+        sc.style.display = "block";
+        var solid = cBot + 30, feather = Math.round(H * 0.14);
+        sc.style.height = solid + feather + "px";
+        var stop = Math.round((solid / (solid + feather)) * 100);
+        sc.style.background = "linear-gradient(180deg, rgba(" + FILL + ", " + FXA + ") 0%, rgba(" + FILL + ", " + FXA + ") " + stop + "%, rgba(" + FILL + ", 0) 100%)";
+        BACK = "#ad-scrim";
+      } else if (FX === "panel") {
+        var pn = document.getElementById("ad-panel");
+        pn.style.display = "block";
+        var pad = Math.round(W * 0.04);
+        pn.style.left = Math.max(16, cL - pad) + "px";
+        pn.style.top = Math.max(16, cTop - pad) + "px";
+        pn.style.width = Math.min(W - 32, cR - cL + pad * 2) + "px";
+        pn.style.height = cBot - cTop + pad * 2 + "px";
+        pn.style.background = "rgba(" + FILL + ", " + FXA + ")";
+        pn.style.backdropFilter = "blur(18px) saturate(1.1)";
+        pn.style.boxShadow = TONE === "light" ? "0 18px 60px rgba(0, 0, 0, 0.35)" : "0 18px 60px rgba(" + (R.rgb ? R.rgb(R.get("brand_primary_deep", "#4a0039")) : "74, 0, 57") + ", 0.18)";
+        BACK = "#ad-panel";
+      }
+      var toCx = W / 2 - (p.offsetLeft + pw / 2);
+      var toCy = H * (aspect === "9x16" ? 0.52 : 0.5) - (p.offsetTop + ph / 2);
+
+      var tl = gsap.timeline({ paused: true });
+      var END = 7.15;
+
+      function revealCopy(at, fast) {
+        var k = fast ? 0.6 : 1;
+        if (BACK) tl.fromTo(BACK, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, Math.max(0, at - 0.2));
+        tl.fromTo(headW, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.08 * k }, at);
+        tl.fromTo(subW, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "power2.out", stagger: 0.035 * k }, at + 0.5 * k);
+        tl.fromTo(bodyW, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "power2.out", stagger: 0.03 * k }, at + 1.2 * k);
+        tl.fromTo("#ad-signoff", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: E.settle }, at + 2.0 * k);
+        if (LOGO_BACK) tl.fromTo(LOGO_BACK, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, at + 2.1 * k);
+        tl.fromTo(LOGO, { opacity: 0, filter: "blur(6px)" + LOGO_FX }, { opacity: 1, filter: "blur(0px)" + LOGO_FX, duration: 0.45, ease: "power3.out" }, at + 2.2 * k);
+      }
+      function fineIn(at) {
+        tl.fromTo("#ad-fine", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at);
+      }
+      function badgeIn(at) {
+        tl.fromTo("#ad-badge-move", { scale: 0, rotation: -18, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: 0.55, ease: E.pop }, at);
+      }
+      function sweep(at, dur) {
+        tl.fromTo(shine, { backgroundPosition: "100% 0", opacity: 1 }, { backgroundPosition: "0% 0", opacity: 1, duration: dur, ease: "power2.inOut" }, at);
+        tl.to(shine, { opacity: 0, duration: 0.2 }, at + dur);
+      }
+
+      if (T === "product") {
+        // Background parallax (slow) vs product parallax (faster) over the whole scene.
+        tl.fromTo("#ad-bg-par", { y: 30, scale: 1.04 }, { y: -30, scale: 1.0, duration: END, ease: "none" }, 0);
+        tl.fromTo("#ad-product", { y: 0 }, { y: -46, duration: END - 2.6, ease: "none" }, 2.6);
+        // The warm bloom sits where the product comes to rest: it blooms in as the product arrives (travel 1.7–2.7 s),
+        // not from frame 0, so it reads as light catching the product rather than a static white blob.
+        tl.set("#ad-glow-b", { opacity: 0, scale: 0.7 }, 0);
+        // Hero: big and centred, sharpening in.
+        tl.fromTo("#ad-product-hero", { x: toCx, y: toCy + 80, scale: 1.75, opacity: 0, filter: "blur(14px)" },
+          { x: toCx, y: toCy, scale: 1.55, opacity: 1, filter: "blur(0px)", duration: 0.9, ease: E.arrive }, 0);
+        sweep(0.55, 1.0);
+        // Travel to its place in the ad.
+        tl.to("#ad-product-hero", { x: 0, y: 0, scale: 1, duration: 1.0, ease: "power3.inOut" }, 1.7);
+        tl.to("#ad-glow-b", { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 2.1);
+        revealCopy(2.25, false);
+        fineIn(2.7);
+        badgeIn(2.9);
+        sweep(5.0, 1.1);
+      } else if (T === "reinterpretation") {
+        // Beat-2 layout: the offer line never sits on the product. While the product rises, the line lifts into a
+        // clear band at the top (title-safe); the product is centred in the space left below it, scaled down only
+        // if that space is too short. Uses the product's rest box (#ad-product), which contains the cutout.
+        var kin2H = document.getElementById("ad-kin-2-text").offsetHeight;
+        var kTop = H * (aspect === "9x16" ? 0.11 : 0.07), kGap = H * 0.035, kBot = H * 0.035;
+        var kinLift = kTop + kin2H / 2 - H / 2; // y offset that moves the (frame-centred) line into the top band
+        var heroTop = kTop + kin2H + kGap;
+        var heroS = Math.min(1.4, (H - kBot - heroTop) / ph);
+        var heroDy = (heroTop + H - kBot) / 2 - (p.offsetTop + ph / 2);
+        // Beat 1: kinetic hook on the brand ground.
+        tl.fromTo(kin1W, { opacity: 0, scale: 1.7, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.32, ease: E.arrive, stagger: 0.14 }, 0);
+        tl.to("#ad-kin-1", { y: -H * 0.18, opacity: 0, filter: "blur(10px)", duration: 0.28, ease: E.exit }, 1.45);
+        // Beat 2: the offer slams in, lifts to the top band as the product rises big below it, iris opens onto the scene.
+        tl.fromTo(kin2W, { opacity: 0, y: 90, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.34, ease: E.arrive, stagger: 0.1 }, 1.6);
+        tl.fromTo("#ad-kin-2", { y: 0 }, { y: kinLift, duration: 0.6, ease: "power3.inOut" }, 2.1);
+        tl.fromTo("#ad-kin-ground", { clipPath: "circle(150% at 50% 55%)" }, { clipPath: "circle(0% at 50% 55%)", duration: 0.7, ease: "power3.in" }, 2.3);
+        // Over the scene the line turns plum, unless the measured ground needs light type (then it stays white, shadowed).
+        var kinLight = TONE === "light" && FX !== "none";
+        var kinTo = kinLight ? "#ffffff" : KIN_OVER;
+        if (kinLight || (R.get("kinetic_over_shadow", false) === true && R.contrast && R.contrast(kinTo, "#000000") > R.contrast(kinTo, "#ffffff"))) document.getElementById("ad-kin-2").style.textShadow = "0 2px 6px rgba(0, 0, 0, 0.45), 0 4px 26px rgba(0, 0, 0, 0.45)";
+        else if (R.get("kinetic_over_shadow", false) === true) document.getElementById("ad-kin-2").style.textShadow = "0 0 12px rgba(255, 255, 255, 0.9), 0 0 30px rgba(255, 255, 255, 0.6)";
+        tl.fromTo("#ad-kin-2", { color: KIN_INK }, { color: kinTo, duration: 0.3, ease: "power2.inOut" }, 2.6);
+        tl.fromTo("#ad-product-kin", { x: toCx, y: heroDy + H * 0.2, scale: heroS, opacity: 0 }, { x: toCx, y: heroDy, scale: heroS, opacity: 1, duration: 0.7, ease: E.arrive }, 2.3);
+        tl.fromTo("#ad-bg-kin", { scale: 1.18 }, { scale: 1.0, duration: 2.2, ease: E.arrive }, 2.3);
+        // Beat 3: directional wipe — the offer line pushes off left as the ad layout lands.
+        tl.to("#ad-kin-2", { x: -W * 1.1, filter: "blur(12px)", duration: 0.45, ease: "power3.in" }, 3.3);
+        tl.to("#ad-product-kin", { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power3.inOut" }, 3.35);
+        tl.fromTo("#ad-glow-c", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 3.4);
+        revealCopy(3.55, true);
+        fineIn(3.9);
+        badgeIn(4.2);
+        sweep(5.2, 1.0);
+      } else {
+        // subtle (default)
+        tl.fromTo("#ad-bg-move", { scale: 1.08, y: 24 }, { scale: 1.0, y: 0, duration: END, ease: E.drift }, 0);
+        tl.fromTo("#ad-glow-a", { opacity: 0 }, { opacity: 0.8, duration: 2.0, ease: "power2.out" }, 0.8);
+        revealCopy(0.25, false);
+        fineIn(0.6);
+        tl.fromTo("#ad-product-move", { y: 70, scale: 0.95, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 1.3, ease: E.arrive }, 1.0);
+        badgeIn(2.4);
+      }
+      window.__timelines["ad"] = tl;
+    })();
+  </script>
+</template>

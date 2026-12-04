@@ -1,0 +1,26 @@
+<!--
+  localized-broll / s4 (14.5-19.5 s): scene_4_media enters by a blur swap; footage dims for the
+  actual-vs-forecast chart card (rp-ui-chart host, 15.0 s), which carries its own intro line (chart_intro).
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #111; }
+    #s4-dim { position: absolute; inset: 0; background: color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 50%, transparent); }
+  </style>
+  <div id="root" data-composition-id="s4">
+    <div class="br-move" id="s4-move">
+      <video id="s4-video" class="clip br-media" data-start="0" data-duration="5" data-track-index="0" muted playsinline
+        data-var-src="scene_4_media" src="assets/placeholder/broll-placeholder-4.mp4"></video>
+    </div>
+    <div id="s4-dim"></div>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s4-move", { filter: "blur(14px)", scale: 1.12 }, { filter: "blur(0px)", scale: 1.07, duration: 0.35, ease: "power3.out" }, 0);
+      tl.to("#s4-move", { x: -40, duration: 4.6, ease: "none" }, 0.4);
+      tl.fromTo("#s4-dim", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.3);
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

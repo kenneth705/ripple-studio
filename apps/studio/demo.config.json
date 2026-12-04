@@ -1,0 +1,8 @@
+{
+  "$comment": "Optional pins. default_projects: project ids (under data/projects/) to open first and protect from archiving, e.g. {\"static-to-motion\": \"my-project-id\"}; empty = open the last/newest project, or seed a new one. reference_videos: the sample ad shown as the first synced tile in the preview (repo-relative path).",
+  "default_projects": {},
+  "reference_videos": {
+    "localized-broll": { "url": "fixtures/reference-ads/your-world-on-command.mp4", "ratio": 1, "sub": "Your world on command" },
+    "ugc": { "url": "fixtures/reference-ads/working-2015-vs-2026.mp4", "ratio": 0.5625, "sub": "Working 2015 vs 2026" }
+  }
+}

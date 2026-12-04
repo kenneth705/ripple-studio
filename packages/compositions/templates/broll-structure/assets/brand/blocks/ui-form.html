@@ -1,0 +1,65 @@
+<!--
+  Rippling UI card: "fill out a few details" form (brand block). Transparent root.
+  Host id / data-composition-id: rp-ui-form.  src: assets/brand/blocks/ui-form.html
+  Binds ROOT variables: form_title, form_field_1..3, form_value_1..3, form_button, brand_primary.
+  Placement: centred in the frame; host style vars --blk-y (push down), --blk-pad-l / --blk-pad-r (shift sideways), --rp-card-w (card width).
+  Beat: card lands, the three values type in (0.7 s, 1.4 s, 2.1 s), the button presses at ~2.9 s. Slot >= 3.6 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #fm-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--blk-y, 0px) var(--blk-pad-r, 0px) 0 var(--blk-pad-l, 0px); }
+    #fm-card { width: var(--rp-card-w); }
+    #fm-body { padding: 34px 36px 36px; display: flex; flex-direction: column; gap: 22px; }
+    #fm-title { font-weight: 700; font-size: calc(var(--rp-fs-ui) * 1.12); letter-spacing: -0.02em; }
+    .fm-field { display: flex; flex-direction: column; gap: 10px; }
+    .fm-label { font-size: var(--rp-fs-ui-sm); font-weight: 600; color: var(--rp-ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+    .fm-input {
+      height: calc(var(--rp-fs-ui) * 2.1); border-radius: 14px; border: 2px solid var(--rp-hair); background: var(--rp-cream);
+      display: flex; align-items: center; padding: 0 22px; font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.9)); font-weight: 550; color: var(--rp-ink);
+    }
+    .fm-caret { display: inline-block; width: 3px; height: 1.05em; background: var(--brand_primary, #7a005d); margin-left: 3px; }
+    #fm-btn {
+      align-self: flex-end; margin-top: 8px; padding: 0.55em 1.4em; border-radius: var(--rp-r-pill);
+      background: var(--brand_primary, #7a005d); color: #fff; font-weight: 650; font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.9));
+    }
+  </style>
+  <div id="root" data-composition-id="rp-ui-form">
+    <div id="fm-stage">
+      <div id="fm-card" class="rp-card">
+        <div class="rp-card__bar"><i></i></div>
+        <div id="fm-body">
+          <div id="fm-title" data-var-text="form_title">Hire a new teammate</div>
+          <div class="fm-field"><div class="fm-label" data-var-text="form_field_1">Title</div><div class="fm-input"><span id="fm-v1">Staff Engineer</span><i class="fm-caret" id="fm-c1"></i></div></div>
+          <div class="fm-field"><div class="fm-label" data-var-text="form_field_2">Level</div><div class="fm-input"><span id="fm-v2">L5</span><i class="fm-caret" id="fm-c2"></i></div></div>
+          <div class="fm-field"><div class="fm-label" data-var-text="form_field_3">Work location</div><div class="fm-input"><span id="fm-v3">London</span><i class="fm-caret" id="fm-c3"></i></div></div>
+          <div id="fm-btn" data-var-text="form_button">Hire</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = (window.RP && RP.ease) || { arrive: "expo.out", settle: "power4.out" };
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#fm-card", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: E.arrive }, 0);
+      var vals = [
+        window.RP ? RP.get("form_value_1", "Staff Engineer") : "Staff Engineer",
+        window.RP ? RP.get("form_value_2", "L5") : "L5",
+        window.RP ? RP.get("form_value_3", "London") : "London",
+      ];
+      var t = 0.7;
+      for (var i = 0; i < 3; i++) {
+        var el = document.getElementById("fm-v" + (i + 1));
+        var caret = "#fm-c" + (i + 1);
+        tl.fromTo(caret, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t - 0.05);
+        var end = window.RP ? RP.typeOn(tl, el, vals[i], t, 24) : t + 0.5;
+        tl.to(caret, { opacity: 0, duration: 0.01 }, Math.max(end, t + 0.55) + 0.05);
+        t = Math.max(end, t + 0.55) + 0.15;
+      }
+      tl.fromTo("#fm-btn", { scale: 1 }, { scale: 0.93, duration: 0.09, ease: "power2.in" }, t + 0.1);
+      tl.to("#fm-btn", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, t + 0.19);
+      window.__timelines["rp-ui-form"] = tl;
+    })();
+  </script>
+</template>

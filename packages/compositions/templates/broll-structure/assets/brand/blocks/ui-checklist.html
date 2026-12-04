@@ -1,0 +1,108 @@
+<!--
+  Rippling UI card: onboarding checklist (brand block). Transparent root: mount it over footage or a ground.
+  Host id / data-composition-id: rp-ui-checklist.  src: assets/brand/blocks/ui-checklist.html
+  Binds ROOT variables: checklist_title, checklist_subtitle, checklist_item_1..4, checklist_done, brand_primary.
+  Placement: centred in the frame; host style vars --blk-y (push down), --blk-pad-l / --blk-pad-r (shift sideways), --rp-card-w (card width).
+  Beat: card lands (0-0.6 s), rows tick one by one every 0.45 s from 0.8 s, footer line at ~2.9 s. Slot >= 3.5 s.
+  Adapted from registry mk-specs-list (staggered rows + drawn progress) restyled as brand product UI.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #ck-stage {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--blk-y, 0px) var(--blk-pad-r, 0px) 0 var(--blk-pad-l, 0px);
+    }
+    #ck-card { width: var(--rp-card-w); }
+    #ck-head { display: flex; align-items: center; gap: 22px; padding: 30px 34px 18px; }
+    #ck-avatar {
+      width: 84px; height: 84px; border-radius: 22px; flex: none;
+      background: linear-gradient(135deg, var(--brand_secondary, #e7afef) 0%, var(--brand_secondary, #e7afef) 40%, color-mix(in srgb, var(--brand_accent, #f0a030) 45%, #fff) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--rp-font); font-weight: 750; font-size: 34px; color: var(--brand_primary, #7a005d);
+    }
+    #ck-title { font-weight: 700; font-size: var(--rp-fs-ui); letter-spacing: -0.02em; line-height: 1.1; }
+    #ck-sub { font-size: var(--rp-fs-ui-sm); color: var(--rp-ink-2); margin-top: 6px; }
+    #ck-rows { padding: 6px 26px 8px; display: flex; flex-direction: column; gap: 14px; }
+    .ck-row {
+      display: flex; align-items: center; gap: 22px;
+      padding: 20px 22px; border-radius: 18px; background: var(--rp-cream);
+    }
+    .ck-tick {
+      width: 46px; height: 46px; border-radius: 50%; flex: none; position: relative;
+      border: 3px solid rgba(27, 27, 31, 0.18);
+    }
+    .ck-tick-fill {
+      position: absolute; inset: -3px; border-radius: 50%; background: var(--rp-success);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ck-tick-fill svg { width: 26px; height: 26px; }
+    .ck-icon {
+      width: 52px; height: 52px; border-radius: 14px; flex: none;
+      background: #fff; border: 2px solid var(--rp-hair);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ck-icon svg { width: 28px; height: 28px; }
+    .ck-label { font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.86)); font-weight: 600; letter-spacing: -0.01em; }
+    #ck-foot {
+      padding: 18px 34px 30px; font-weight: 700; font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.9));
+      color: var(--brand_primary, #7a005d); display: flex; align-items: center; gap: 14px;
+    }
+    #ck-bar { flex: 1; height: 8px; border-radius: 8px; background: var(--rp-hair); overflow: hidden; }
+    #ck-bar-fill { width: 100%; height: 100%; background: var(--brand_primary, #7a005d); transform-origin: left center; }
+  </style>
+  <div id="root" data-composition-id="rp-ui-checklist">
+    <div id="ck-stage">
+      <div id="ck-card" class="rp-card">
+        <div class="rp-card__bar"><i></i></div>
+        <div id="ck-head">
+          <div id="ck-avatar">R</div>
+          <div>
+            <div id="ck-title" data-var-text="checklist_title">Onboarding Rama</div>
+            <div id="ck-sub" data-var-text="checklist_subtitle">Engineering Manager · Jakarta</div>
+          </div>
+        </div>
+        <div id="ck-rows">
+          <div class="ck-row" id="ck-row-1">
+            <div class="ck-tick"><div class="ck-tick-fill" id="ck-fill-1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div></div>
+            <div class="ck-icon"><svg viewBox="0 0 24 24" fill="none" style="stroke: var(--brand_primary, #7a005d)" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z" /><path d="M9 11h7M9 15h7" /></svg></div>
+            <div class="ck-label" data-var-text="checklist_item_1">Offer letter sent</div>
+          </div>
+          <div class="ck-row" id="ck-row-2">
+            <div class="ck-tick"><div class="ck-tick-fill" id="ck-fill-2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div></div>
+            <div class="ck-icon"><svg viewBox="0 0 24 24" fill="none" style="stroke: var(--brand_primary, #7a005d)" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-4.5" /></svg></div>
+            <div class="ck-label" data-var-text="checklist_item_2">Local compliance checked</div>
+          </div>
+          <div class="ck-row" id="ck-row-3">
+            <div class="ck-tick"><div class="ck-tick-fill" id="ck-fill-3"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div></div>
+            <div class="ck-icon"><svg viewBox="0 0 24 24" fill="none" style="stroke: var(--brand_primary, #7a005d)" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z" /><path d="M10 10l4 6M14 10l-4 6" /></svg></div>
+            <div class="ck-label" data-var-text="checklist_item_3">Local tax ID collected</div>
+          </div>
+          <div class="ck-row" id="ck-row-4">
+            <div class="ck-tick"><div class="ck-tick-fill" id="ck-fill-4"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div></div>
+            <div class="ck-icon"><svg viewBox="0 0 24 24" fill="none" style="stroke: var(--brand_primary, #7a005d)" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg></div>
+            <div class="ck-label" data-var-text="checklist_item_4">Added to global payroll</div>
+          </div>
+        </div>
+        <div id="ck-foot"><span id="ck-done" data-var-text="checklist_done">Onboarding complete.</span><div id="ck-bar"><div id="ck-bar-fill"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = (window.RP && RP.ease) || { arrive: "expo.out", settle: "power4.out" };
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#ck-card", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: E.arrive }, 0);
+      tl.fromTo(".ck-row", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: E.settle, stagger: 0.07 }, 0.25);
+      for (var i = 1; i <= 4; i++) {
+        var at = 0.8 + (i - 1) * 0.45;
+        tl.fromTo("#ck-fill-" + i, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, at);
+        tl.fromTo("#ck-row-" + i, { backgroundColor: "#f3f0eb" }, { backgroundColor: "#eef7f1", duration: 0.25, ease: "power2.out" }, at);
+      }
+      tl.fromTo("#ck-bar-fill", { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: "power2.inOut" }, 0.8);
+      tl.fromTo("#ck-done", { opacity: 0.25 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.6);
+      window.__timelines["rp-ui-checklist"] = tl;
+    })();
+  </script>
+</template>

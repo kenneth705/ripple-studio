@@ -1,0 +1,85 @@
+<!--
+  Rippling UI card: actual-vs-forecast area chart (brand block). Transparent root.
+  Host id / data-composition-id: rp-ui-chart.  src: assets/brand/blocks/chart-card.html
+  Binds ROOT variables: chart_intro, chart_title, chart_label_a, chart_label_b,
+    chart_series_a, chart_series_b (comma-separated numbers, 7 points = Jan..Jul), brand_primary, brand_accent.
+  Placement: centred in the frame; host style vars --blk-y (push down), --blk-pad-l / --blk-pad-r (shift sideways), --rp-card-w (card width).
+  Beat: intro line + card land, forecast area draws (0.6-1.8 s), actual draws over it (1.0-2.4 s), dots pop.
+  Adapted from registry mk-line-graph (draw-on series, dots riding the draw front).
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #ch-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--blk-y, 0px) var(--blk-pad-r, 0px) 0 var(--blk-pad-l, 0px); }
+    #ch-intro {
+      width: var(--rp-card-w); margin-bottom: 26px; font-family: var(--rp-font); font-weight: 600;
+      font-size: calc(var(--rp-fs-ui) * 1.05); line-height: 1.25; letter-spacing: -0.015em; color: #fff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+    }
+    #ch-card { width: var(--rp-card-w); }
+    #ch-body { padding: 30px 34px 26px; }
+    #ch-title { font-weight: 700; font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.98)); letter-spacing: -0.02em; }
+    #ch-legend { display: flex; gap: 28px; margin-top: 12px; font-size: var(--rp-fs-ui-sm); color: var(--rp-ink-2); }
+    #ch-legend span { display: inline-flex; align-items: center; gap: 9px; }
+    #ch-legend i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+    #ch-svg { display: block; width: 100%; height: auto; margin-top: 16px; overflow: visible; }
+    #ch-svg text { font-family: var(--rp-font); font-size: 38px; fill: #4a4550; }
+  </style>
+  <div id="root" data-composition-id="rp-ui-chart">
+    <div id="ch-stage">
+      <div id="ch-intro" data-var-text="chart_intro">Here's how your global headcount is tracking against plan:</div>
+      <div id="ch-card" class="rp-card">
+        <div class="rp-card__bar"><i></i></div>
+        <div id="ch-body">
+          <div id="ch-title" data-var-text="chart_title">Global headcount: actual vs forecast</div>
+          <div id="ch-legend">
+            <span><i style="background: var(--brand_primary, #7a005d)"></i><b id="ch-la" data-var-text="chart_label_a" style="font-weight: 500">Actual</b></span>
+            <span><i style="background: var(--brand_accent, #f0a030)"></i><b id="ch-lb" data-var-text="chart_label_b" style="font-weight: 500">Forecast</b></span>
+          </div>
+          <svg id="ch-svg" viewBox="0 0 800 440"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = (window.RP && RP.ease) || { arrive: "expo.out", settle: "power4.out" };
+      function series(raw, def) {
+        var out = String(raw).split(",").map(function (s) { return parseFloat(s); }).filter(function (n) { return isFinite(n); });
+        return out.length >= 2 ? out : def.split(",").map(Number);
+      }
+      var a = series(RP.get("chart_series_a", ""), "7,9,8,12,14,15,17");
+      var b = series(RP.get("chart_series_b", ""), "9,10,12,13,15,17,19");
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
+      var W = 800, H = 440, L = 70, R = 16, T = 18, B = 66;
+      var maxV = Math.max.apply(null, a.concat(b)) * 1.12;
+      var n = Math.max(a.length, b.length);
+      function x(i) { return L + (i * (W - L - R)) / (n - 1); }
+      function y(v) { return T + (H - T - B) * (1 - v / maxV); }
+      function line(s) { return s.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(" "); }
+      function area(s) { return line(s) + " L" + x(s.length - 1).toFixed(1) + " " + (H - B) + " L" + x(0).toFixed(1) + " " + (H - B) + " Z"; }
+      var svg = "";
+      for (var g = 0; g <= 2; g++) {
+        var gv = (maxV / 1.12) * (g / 2);
+        svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(gv).toFixed(1) + '" y2="' + y(gv).toFixed(1) + '" stroke="rgba(27,27,31,0.08)" stroke-width="2"/>';
+        svg += '<text x="' + (L - 14) + '" y="' + (y(gv) + 12).toFixed(1) + '" text-anchor="end">' + Math.round(gv) + "</text>";
+      }
+      for (var m = 0; m < n; m++) svg += '<text x="' + x(m).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle">' + (months[m] || "") + "</text>";
+      svg += '<g id="ch-b"><path d="' + area(b) + '" fill="rgba(240,160,48,0.22)"/><path d="' + line(b) + '" fill="none" stroke="var(--brand_accent, #f0a030)" stroke-width="5" stroke-linejoin="round"/></g>';
+      svg += '<g id="ch-a"><path d="' + area(a) + '" fill="rgba(122,0,93,0.16)"/><path d="' + line(a) + '" fill="none" stroke="var(--brand_primary, #7a005d)" stroke-width="6" stroke-linejoin="round"/></g>';
+      a.forEach(function (v, i) { svg += '<circle class="ch-dot" cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="9" fill="#fff" stroke="var(--brand_primary, #7a005d)" stroke-width="5"/>'; });
+      document.getElementById("ch-svg").innerHTML = svg;
+
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#ch-intro", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, 0);
+      tl.fromTo("#ch-card", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: E.arrive }, 0.15);
+      tl.fromTo("#ch-b", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "power2.inOut" }, 0.6);
+      tl.fromTo("#ch-a", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "power2.inOut" }, 1.0);
+      var dots = document.querySelectorAll(".ch-dot");
+      dots.forEach(function (d, i) {
+        tl.fromTo(d, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.25, ease: "back.out(2.5)" }, 1.0 + (1.4 * i) / Math.max(1, dots.length - 1));
+      });
+      window.__timelines["rp-ui-chart"] = tl;
+    })();
+  </script>
+</template>

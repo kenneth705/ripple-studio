@@ -1,0 +1,36 @@
+{
+  "_note": "Endpoint ids copied exactly from the fal MCP (recommend_model / get_model_schema, 2026-11-30). Passed to core via the generate() `models` ctx override; packages/core/src/models.ts is untouched.",
+  "tasks": {
+    "llm_text": "openrouter/router",
+    "image_gen": "google/nano-banana-2.1",
+    "image_to_video": "minimax/h3-max/image-to-video",
+    "music": "elevenlabs/music/v2.5",
+    "llm_vision": "openrouter/router/vision",
+    "image_edit": "google/nano-banana-2.1/edit"
+  },
+  "llm_model": "anthropic/claude-opus-5.5",
+  "vision_model": "google/gemini-3.8-flash",
+  "edit": { "resolution": "1K", "output_format": "jpeg" },
+  "video_max_s": 15,
+  "video": { "duration": 5, "resolution": "768P", "prompt_expansion_mode": "balanced" },
+  "image": { "aspect_ratio": "1:1", "resolution": "1K", "output_format": "jpeg" },
+  "music": { "length_ms": 30000 },
+  "why": {
+    "llm_text": "OpenRouter router on fal; lets us pick a strong structured-JSON writer (Claude Opus 5.5) while keeping the call on fal (latency p50 1.5 s).",
+    "image_gen": "fal's published #1 text-to-image pick (Nano Banana 2.1): photoreal stills, good consistency, 1:1 supported.",
+    "image_to_video": "fal's published #1 image-to-video pick (H3 Max): strong prompt adherence and aesthetics, 5 s clips, first-frame image keeps the canvas square.",
+    "music": "ElevenLabs Music v2.5, fal's published music pick; force_instrumental, 30 s bed (reference-driven cuts: the reference's length).",
+    "llm_vision": "Reference-structure analysis: OpenRouter vision router on fal with google/gemini-3.8-flash, the model static-to-motion's layer analysis uses (gemini-2.5-pro is gone from OpenRouter).",
+    "image_edit": "Reference-driven location shots: Nano Banana 2.1 Edit (fal's default image-to-image pick) takes the reference keyframe and swaps the setting to the market, keeping framing and the hero subject.",
+    "video_duration": "H3 Max takes any duration 0.92-15 s (output up to ~0.7 s longer), so each clip is requested at its reference shot's length; longer shots are slowed (max 2x) then held."
+  },
+  "pricing_usd_estimates": {
+    "_note": "fal pricing API: h3-max 0.0375/s, elevenlabs music 0.6/min, openrouter 0.01/unit. Nano Banana 2.1 is listed as 1 'unit' with no per-image figure, so 0.08 per 1K image is an ESTIMATE. fal responses carry no cost field; these are rate x quantity estimates, not invoices.",
+    "openrouter/router": { "per_call": 0.01 },
+    "google/nano-banana-2.1": { "per_image": 0.08 },
+    "minimax/h3-max/image-to-video": { "per_second": 0.0375 },
+    "elevenlabs/music/v2.5": { "per_minute": 0.6 },
+    "openrouter/router/vision": { "per_call": 0.03 },
+    "google/nano-banana-2.1/edit": { "per_image": 0.08 }
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "name": "ugc",
+  "workflow": "ugc",
+  "version": "1.0.0",
+  "roots": {
+    "9:16": "index.html",
+    "4:5": "index-4x5.html",
+    "1:1": "index-1x1.html"
+  },
+  "duration_s": 20,
+  "scenes": [
+    {
+      "id": "u1",
+      "start_s": 0,
+      "duration_s": 4,
+      "media_variable": "scene_1_media"
+    },
+    {
+      "id": "u2",
+      "start_s": 4,
+      "duration_s": 4,
+      "media_variable": "scene_2_media"
+    },
+    {
+      "id": "u3",
+      "start_s": 8,
+      "duration_s": 4,
+      "media_variable": "scene_3_media"
+    },
+    {
+      "id": "u4",
+      "start_s": 12,
+      "duration_s": 4,
+      "media_variable": "scene_4_media"
+    },
+    {
+      "id": "hud",
+      "start_s": 0,
+      "duration_s": 16
+    },
+    {
+      "id": "rp-ui-payroll",
+      "start_s": 13.2,
+      "duration_s": 2.8
+    },
+    {
+      "id": "rp-end-card",
+      "start_s": 15.6,
+      "duration_s": 4.4
+    },
+    {
+      "id": "rp-disclosure",
+      "start_s": 0,
+      "duration_s": 20
+    }
+  ],
+  "variables": [
+    {
+      "id": "format",
+      "type": "enum",
+      "label": "Format",
+      "default": "2015-vs-2026",
+      "source": "params.format",
+      "options": [
+        {
+          "value": "2015-vs-2026",
+          "label": "2015 vs 2026 skit"
+        },
+        {
+          "value": "direct-to-camera",
+          "label": "Direct to camera"
+        },
+        {
+          "value": "creator-with-broll",
+          "label": "Creator with B-roll"
+        }
+      ],
+      "description": "2015-vs-2026: beats 1+3 are the 2015 half (monochrome, grey year chip), beats 2+4 the 2026 half (mono-to-colour wipe, plum chip). direct-to-camera: no chips, full colour, headline only as a 3.5 s hook. creator-with-broll: like direct-to-camera, but the beats named \"cutaway\" in scene_kinds play B-roll under the creator's voice, and beat 4 has no product insert."
+    },
+    {
+      "id": "scene_1_media",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "label": "Presenter clip 1 (2015 / opener)",
+      "default": "assets/placeholder/presenter-placeholder-1.mp4",
+      "source": "asset_role:presenter_clip#scene_1",
+      "description": "9:16 talking head with its own lip-synced audio track. >= 4 s."
+    },
+    {
+      "id": "scene_2_media",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "label": "Presenter clip 2 (2026)",
+      "default": "assets/placeholder/presenter-placeholder-2.mp4",
+      "source": "asset_role:presenter_clip#scene_2",
+      "description": "With audio. >= 4 s."
+    },
+    {
+      "id": "scene_3_media",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "label": "Presenter clip 3 (2015)",
+      "default": "assets/placeholder/presenter-placeholder-3.mp4",
+      "source": "asset_role:presenter_clip#scene_3",
+      "description": "With audio. >= 4 s."
+    },
+    {
+      "id": "scene_4_media",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "label": "Presenter clip 4 (2026 + product)",
+      "default": "assets/placeholder/presenter-placeholder-4.mp4",
+      "source": "asset_role:presenter_clip#scene_4",
+      "description": "With audio. >= 4 s. Shrinks to picture-in-picture at 1.05 s for the product insert."
+    },
+    {
+      "id": "scene_kinds",
+      "type": "string",
+      "label": "Beat kinds",
+      "default": "presenter,presenter,presenter,presenter",
+      "source": "analysis: scenes[].params.cutaway",
+      "required": false,
+      "description": "Comma list, one per beat: presenter (talking head, jump-cut punch-in) or cutaway (B-roll with the voice-over baked in: centred, slow push)."
+    },
+    {
+      "id": "music_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "audio",
+      "label": "Music bed (ducked under voice)",
+      "default": "assets/placeholder/music-placeholder-30s.m4a",
+      "source": "asset_role:music",
+      "required": false
+    },
+    {
+      "id": "logo_inverse_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "image",
+      "label": "Logo (end card)",
+      "default": "assets/brand/logo/rippling-logo-inverse.png",
+      "source": "brand.logo_asset_inverse"
+    },
+    {
+      "id": "headline",
+      "type": "string",
+      "label": "Headline text box",
+      "default": "Working in 2015 vs. Working in 2026",
+      "source": "brief.approved_copy.headline"
+    },
+    {
+      "id": "year_then",
+      "type": "string",
+      "label": "Then chip",
+      "default": "2015",
+      "source": "analysis.script.year_then",
+      "required": false
+    },
+    {
+      "id": "year_now",
+      "type": "string",
+      "label": "Now chip",
+      "default": "2026",
+      "source": "analysis.script.year_now",
+      "required": false
+    },
+    {
+      "id": "caption_1",
+      "type": "string",
+      "label": "Caption, beat 1",
+      "default": "Onboarding a new hire: *six* spreadsheets",
+      "source": "analysis.script.lines[0]",
+      "description": "Grouped 3 words at a time. *word* = highlight."
+    },
+    {
+      "id": "caption_1_words",
+      "type": "string",
+      "label": "Word timings, beat 1",
+      "default": "",
+      "source": "asset_role:transcript#scene_1",
+      "description": "Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_1 is spread evenly."
+    },
+    {
+      "id": "caption_2",
+      "type": "string",
+      "label": "Caption, beat 2",
+      "default": "One click. Everything’s *done*.",
+      "source": "analysis.script.lines[1]"
+    },
+    {
+      "id": "caption_2_words",
+      "type": "string",
+      "label": "Word timings, beat 2",
+      "default": "",
+      "source": "asset_role:transcript#scene_2",
+      "description": "Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_2 is spread evenly."
+    },
+    {
+      "id": "caption_3",
+      "type": "string",
+      "label": "Caption, beat 3",
+      "default": "Payroll day means *panic* mode",
+      "source": "analysis.script.lines[2]"
+    },
+    {
+      "id": "caption_3_words",
+      "type": "string",
+      "label": "Word timings, beat 3",
+      "default": "",
+      "source": "asset_role:transcript#scene_3",
+      "description": "Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_3 is spread evenly."
+    },
+    {
+      "id": "caption_4",
+      "type": "string",
+      "label": "Caption, beat 4 (first second only)",
+      "default": "Payroll? *Approved.*",
+      "source": "analysis.script.lines[3]",
+      "description": "Shown 0.15-1.0 s before the product insert: keep it to 2-3 words."
+    },
+    {
+      "id": "caption_4_words",
+      "type": "string",
+      "label": "Word timings, beat 4",
+      "default": "",
+      "source": "asset_role:transcript#scene_4",
+      "description": "Optional JSON [{w,s,e}] (seconds from the beat start) from speech-to-text. When set, captions follow the spoken words and highlight the current word; otherwise caption_4 is spread evenly."
+    },
+    {
+      "id": "disclosure",
+      "type": "string",
+      "label": "AI disclosure badge",
+      "default": "AI-generated · fictional presenter",
+      "source": "brief.approved_copy.disclosure",
+      "required": false,
+      "description": "Always on screen (params.synthetic_disclosure is always true). The pipeline always sets it: the approved disclosure when it says AI (a real, uploaded person is never called fictional), else the default for who speaks (AI-generated presenter / AI-generated video / AI-generated · fictional presenter), so an empty approved disclosure never blocks a run."
+    },
+    {
+      "id": "payroll_title",
+      "type": "string",
+      "label": "Product insert: card title",
+      "default": "Global payroll · Dec 15",
+      "source": "brief.approved_copy.extra.payroll_title"
+    },
+    {
+      "id": "payroll_amount",
+      "type": "string",
+      "label": "Product insert: amount",
+      "default": "$248,310.42",
+      "source": "illustrative"
+    },
+    {
+      "id": "payroll_meta",
+      "type": "string",
+      "label": "Product insert: detail line",
+      "default": "142 employees · 6 countries",
+      "source": "illustrative"
+    },
+    {
+      "id": "payroll_status",
+      "type": "string",
+      "label": "Product insert: status",
+      "default": "Approved",
+      "source": "illustrative",
+      "required": false
+    },
+    {
+      "id": "end_line",
+      "type": "string",
+      "label": "End card line",
+      "default": "Work like it’s 2026.",
+      "source": "brief.approved_copy.extra.end_line"
+    },
+    {
+      "id": "end_tagline",
+      "type": "string",
+      "label": "End card tagline",
+      "default": "Global HR & Payroll · IT · Finance",
+      "source": "brief.approved_copy.extra.tagline",
+      "required": false
+    },
+    {
+      "id": "cta_text",
+      "type": "string",
+      "label": "CTA",
+      "default": "Try Rippling",
+      "source": "brief.approved_copy.cta_text"
+    },
+    {
+      "id": "cta_url",
+      "type": "string",
+      "label": "CTA URL (shown)",
+      "default": "rippling.com",
+      "source": "brief.approved_copy.cta_url",
+      "required": false
+    },
+    {
+      "id": "brand_primary",
+      "type": "color",
+      "label": "Brand primary",
+      "default": "#7a005d",
+      "source": "brand.colors.primary"
+    },
+    {
+      "id": "brand_secondary",
+      "type": "color",
+      "label": "Brand secondary",
+      "default": "#e7afef",
+      "source": "brand.colors.secondary"
+    },
+    {
+      "id": "brand_accent",
+      "type": "color",
+      "label": "Brand accent",
+      "default": "#f0a030",
+      "source": "brand.colors.accent"
+    },
+    {
+      "id": "brand_text",
+      "type": "color",
+      "label": "Brand text",
+      "default": "#1b1b1f",
+      "source": "brand.colors.text"
+    },
+    {
+      "id": "logo_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "image",
+      "label": "Logo",
+      "default": "assets/brand/logo/rippling-logo.png",
+      "source": "brand.logo_asset",
+      "description": "End card on a light brand ground."
+    },
+    {
+      "id": "brand_primary_deep",
+      "type": "color",
+      "label": "Brand gradient floor",
+      "default": "#4a0039",
+      "source": "brand.colors.primary_deep"
+    },
+    {
+      "id": "brand_primary_light",
+      "type": "color",
+      "label": "Brand gradient highlight",
+      "default": "#a8327f",
+      "source": "brand.colors.primary_light"
+    },
+    {
+      "id": "brand_show_logo",
+      "type": "boolean",
+      "label": "Show brand logo",
+      "default": true,
+      "source": "brand: core brandVariables (false when the brand has no logo)",
+      "required": false
+    },
+    {
+      "id": "brand_end_card",
+      "type": "enum",
+      "label": "End card",
+      "default": "full",
+      "source": "brand.end_card",
+      "required": false,
+      "options": [
+        {
+          "value": "full",
+          "label": "Line, logo, tagline and CTA"
+        },
+        {
+          "value": "cta",
+          "label": "CTA only"
+        }
+      ]
+    }
+  ]
+}

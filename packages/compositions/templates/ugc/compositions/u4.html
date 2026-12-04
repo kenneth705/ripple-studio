@@ -1,0 +1,35 @@
+<!--
+  ugc / u4 (12-16 s): Presenter beat 4 (2026 half) + product insert: the presenter frame shrinks to a picture-in-picture and the payroll card (rp-ui-payroll host) takes the rest.
+  Binds scene_4_media (presenter clip WITH its own audio: lip-synced voice), caption_4, year_now.
+  Behaviour comes from window.UGC.beat (root index.html): jump-cut punch-in at the beat midpoint,
+  2015/2026 year chip + monochrome only when format = "2015-vs-2026", big 3-word caption groups.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--rp-cream); }
+  </style>
+  <div id="root" data-composition-id="u4">
+    <div class="ug-frame" id="u4-frame">
+      <div class="ug-move" id="u4-move">
+        <video id="u4-video" class="clip ug-media" data-start="0" data-duration="4" data-track-index="0" playsinline
+          data-has-audio="true" data-var-src="scene_4_media" src="assets/placeholder/presenter-placeholder-4.mp4"></video>
+      </div>
+      <div class="ug-mono" id="u4-mono"></div>
+    </div>
+    <div class="ug-chip ug-chip--now" id="u4-chip" data-var-text="year_now">2026</div>
+    <div class="ug-caps" id="u4-caps" data-rp-var="caption_4"></div>
+  </div>
+  <script>
+    (function () {
+      // creator-with-broll: no product insert (the B-roll is the product shot), so captions run the whole beat.
+      var insert = RP.get("format", "2015-vs-2026") !== "creator-with-broll";
+      if (!insert) document.documentElement.classList.add("ug-no-insert");
+      var tl = UGC.beat({ id: "u4", n: 4, era: "now", dur: 4, caption: RP.get("caption_4", ""), words: RP.get("caption_4_words", ""), captionEnd: insert ? 1.0 : 3.85 });
+      // Product insert: shrink the presenter into a picture-in-picture (per-aspect rectangle from the root's
+      // --ug-pip-clip) while the payroll card lands in the free space.
+      var pip = getComputedStyle(document.documentElement).getPropertyValue("--ug-pip-clip").trim() || "inset(4% 5% 52% 5% round 44px)";
+      if (insert) tl.fromTo("#u4-frame", { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: pip, duration: 0.6, ease: RP.ease.move }, 1.05);
+      window.__timelines["u4"] = tl;
+    })();
+  </script>
+</template>

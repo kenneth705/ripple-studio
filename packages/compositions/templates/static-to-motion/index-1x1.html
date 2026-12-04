@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- GENERATED from index.html by scripts/build.mjs: do not edit. 1x1 root. -->
+<!-- static-to-motion. Variables come from template.json (scripts/build.mjs writes them here and derives
+     index-4x5.html / index-1x1.html from this file). Scenes: ad 0-7.15 s, end card 6.6-10 s (overlaps the ad
+     so the brand ground floods over it; the ad ends as the flood completes). -->
+<html lang="en" data-aspect="1x1" data-composition-variables='[
+      {"id":"treatment","type":"enum","label":"Treatment","default":"subtle","options":[{"value":"subtle","label":"Subtle"},{"value":"product","label":"Product"},{"value":"reinterpretation","label":"Reinterpretation"}],"description":"subtle: gradient drift + text reveals. product: product hero, light sweep, parallax. reinterpretation: kinetic type, iris + wipe transitions, optional video background."},
+      {"id":"headline","type":"string","label":"Headline","default":"Hey there! 👋"},
+      {"id":"subhead","type":"string","label":"Sub-copy","default":"We’ll send you a *FREE* pair of Earbuds after your first Rippling demo — a thank-you for your time.","description":"Wrap a word in *asterisks* to set it bold. Empty = hidden."},
+      {"id":"body","type":"string","label":"Body","default":"See how Rippling replaces disconnected tools with one system. Eliminate busywork and save hours every week.","description":"Dropped in the 1:1 layout."},
+      {"id":"signoff","type":"string","label":"Sign-off","default":"The team @Rippling"},
+      {"id":"offer","type":"string","label":"Incentive badge","default":"Free Earbuds","description":"Empty = no badge (the product takes the space)."},
+      {"id":"offer_detail","type":"string","label":"Badge small line","default":"after your demo","description":"Empty = hidden."},
+      {"id":"disclosure","type":"string","label":"Fine print","default":"Additional terms at app.rippling.com/legal/promoterms. Rippling is a workforce software provider. 430 California St., SF, CA 94104.","description":"Empty = hidden."},
+      {"id":"kinetic_line_1","type":"string","label":"Kinetic line 1 (reinterpretation)","default":"","description":"Empty = headline. *word* = highlight colour."},
+      {"id":"kinetic_line_2","type":"string","label":"Kinetic line 2 (reinterpretation)","default":"","description":"Empty = offer, else CTA."},
+      {"id":"cta_text","type":"string","label":"CTA","default":"Book a demo"},
+      {"id":"cta_url","type":"string","label":"CTA URL (shown)","default":"rippling.com"},
+      {"id":"end_line","type":"string","label":"End card line","default":"Save hours every week.","description":"Empty = the end card shows logo, tagline and CTA only."},
+      {"id":"end_tagline","type":"string","label":"End card tagline","default":"Global HR & Payroll · IT · Finance","description":"Empty = hidden."},
+      {"id":"copy_tone","type":"enum","label":"Copy tone","default":"dark","options":[{"value":"dark","label":"Dark (brand) type"},{"value":"light","label":"Light type"}],"description":"Set at compose time from the background under the copy (legibility)."},
+      {"id":"copy_treatment","type":"enum","label":"Copy backing","default":"none","options":[{"value":"none","label":"None"},{"value":"shadow","label":"Soft shadow"},{"value":"scrim","label":"Gradient scrim"},{"value":"panel","label":"Panel"}],"description":"none on calm grounds; shadow / scrim / panel as the background under the copy gets busier."},
+      {"id":"copy_scrim","type":"number","label":"Backing strength","default":0,"description":"Opacity of the scrim or panel fill, 0..1."},
+      {"id":"logo_tone","type":"enum","label":"Logo tone","default":"auto","options":[{"value":"auto","label":"Auto (template)"},{"value":"brand","label":"Brand colour"},{"value":"inverse","label":"White"}]},
+      {"id":"logo_backing","type":"boolean","label":"Logo backing","default":false,"description":"Soft shadow/glow behind the logo on a busy ground."},
+      {"id":"headline_ink","type":"string","label":"Headline colour (legibility)","default":"","description":"#rrggbb that reads on the headline&#39;s backing (brand primary, a darker shade of it, or the brand text colour). Empty = brand primary."},
+      {"id":"copy_ink","type":"string","label":"Sub-copy colour (legibility)","default":"","description":"#rrggbb for subhead + body on their backing. Empty = brand text colour."},
+      {"id":"kinetic_ink","type":"string","label":"Kinetic type colour (legibility)","default":"","description":"Kinetic lines on the brand ground. Empty = white."},
+      {"id":"kinetic_hl_ink","type":"string","label":"Kinetic highlight colour (legibility)","default":"","description":"*word* highlight in the kinetic lines. Empty = brand secondary."},
+      {"id":"kinetic_over_ink","type":"string","label":"Kinetic line 2 over the scene (legibility)","default":"","description":"Colour line 2 turns as the scene opens. Empty = brand primary."},
+      {"id":"kinetic_over_shadow","type":"boolean","label":"Kinetic line 2 backing shadow","default":false,"description":"Soft shadow behind line 2 when no colour reads on the scene by itself."},
+      {"id":"bg_pos_y","type":"number","label":"Background focus (vertical %)","default":100,"description":"object-position y of the background layer: 100 = bottom-anchored (authored), lower shows more of the top."},
+      {"id":"background_src","type":"string","label":"Background layer","default":"assets/placeholder/product-bg.svg"},
+      {"id":"product_src","type":"string","label":"Product cutout (transparent)","default":"assets/placeholder/product-cutout.png"},
+      {"id":"logo_src","type":"string","label":"Logo","default":"assets/brand/logo/rippling-logo.png"},
+      {"id":"logo_inverse_src","type":"string","label":"Logo (on dark)","default":"assets/brand/logo/rippling-logo-inverse.png"},
+      {"id":"use_bg_video","type":"boolean","label":"Use video background","default":false},
+      {"id":"bg_video_src","type":"string","label":"Background video (image-to-video)","default":"assets/placeholder/bg-video-placeholder.mp4","description":"Shown only when use_bg_video is true. Needs >= 7.2 s or it ends early; muted."},
+      {"id":"music_src","type":"string","label":"Music","default":"assets/placeholder/music-placeholder-30s.m4a"},
+      {"id":"brand_primary","type":"color","label":"Brand primary","default":"#7a005d"},
+      {"id":"brand_secondary","type":"color","label":"Brand secondary","default":"#e7afef"},
+      {"id":"brand_accent","type":"color","label":"Brand accent","default":"#f0a030"},
+      {"id":"brand_background","type":"color","label":"Brand background","default":"#ffffff"},
+      {"id":"brand_text","type":"color","label":"Brand text","default":"#1b1b1f"},
+      {"id":"brand_primary_deep","type":"color","label":"Brand gradient floor","default":"#4a0039"},
+      {"id":"brand_primary_light","type":"color","label":"Brand gradient highlight","default":"#a8327f"},
+      {"id":"brand_show_logo","type":"boolean","label":"Show brand logo","default":true},
+      {"id":"brand_end_card","type":"enum","label":"End card","default":"full","options":[{"value":"full","label":"Line, logo, tagline and CTA"},{"value":"cta","label":"CTA only"}]}
+    ]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1080" />
+    <script src="assets/brand/vendor/gsap.min.js"></script>
+    <script src="assets/brand/motion.js"></script>
+    <link rel="stylesheet" href="assets/brand/brand.css" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1080px; overflow: hidden; background: #ffffff; }
+      #root { position: relative; width: 1080px; height: 1080px; overflow: hidden; }
+      /* Per-aspect layout of the ad scene (scene CSS is scoped, so aspect switches live here). */
+      html[data-aspect="9x16"] {
+        --ad-logo-l: 84px; --ad-logo-t: 196px; --ad-logo-w: 300px;
+        --ad-copy-l: 84px; --ad-copy-r: 84px; --ad-copy-t: 330px; --ad-head-fs: 116px;
+        --ad-prod-r: 40px; --ad-prod-t: 1310px; --ad-prod-w: 660px; --ad-prod-h: 560px;
+        --ad-glow-r: -200px; --ad-glow-t: 950px; --ad-glow-w: 1060px; --ad-glow-h: 1000px;
+        --ad-badge-l: 70px; --ad-badge-t: 1530px; --ad-badge-s: 270px; --ad-badge-fs: 54px;
+      }
+      html[data-aspect="4x5"] {
+        --ad-logo-l: 72px; --ad-logo-b: 64px; --ad-logo-w: 330px;
+        --ad-copy-l: 72px; --ad-copy-t: 64px; --ad-copy-w: 610px; --ad-fine-w: 480px;
+        --ad-prod-r: 10px; --ad-prod-t: 780px; --ad-prod-w: 500px; --ad-prod-h: 442px;
+        --ad-glow-r: -180px; --ad-glow-t: 640px; --ad-glow-w: 820px; --ad-glow-h: 780px;
+        --ad-badge-r: 520px; --ad-badge-t: 960px; --ad-badge-s: 250px; --ad-badge-fs: 44px;
+      }
+      html[data-aspect="1x1"] {
+        --ad-logo-l: 64px; --ad-logo-b: 56px; --ad-logo-w: 270px;
+        --ad-copy-l: 64px; --ad-copy-t: 60px; --ad-copy-w: 560px; --ad-body-display: none;
+        --ad-prod-r: 8px; --ad-prod-t: 520px; --ad-prod-w: 470px; --ad-prod-h: 415px;
+        --ad-glow-r: -160px; --ad-glow-t: 400px; --ad-glow-w: 760px; --ad-glow-h: 720px;
+        --ad-badge-r: 70px; --ad-badge-t: 110px; --ad-badge-s: 250px; --ad-badge-fs: 46px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1080">
+      <div id="ad" data-composition-id="ad" data-composition-src="compositions/ad.html"
+        data-start="0" data-duration="7.15" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1080" style="z-index: 1"></div>
+      <div id="rp-end-card" data-composition-id="rp-end-card" data-composition-src="assets/brand/blocks/end-card.html"
+        data-start="6.6" data-duration="3.4" data-track-index="2" data-track-kind="graphics"
+        data-width="1080" data-height="1080" style="z-index: 2"></div>
+      <audio id="music" class="clip" data-start="0" data-duration="10" data-track-index="5"
+        data-volume="0.8" data-fade-in="0.3" data-fade-out="1" data-var-src="music_src"
+        src="assets/placeholder/music-placeholder-30s.m4a"></audio>
+    </div>
+    <script>
+      RP.publish();
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

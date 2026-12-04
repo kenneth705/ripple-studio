@@ -1,0 +1,303 @@
+{
+  "name": "broll-structure",
+  "workflow": "localized-broll",
+  "version": "1.0.0",
+  "roots": {
+    "9:16": "index.html",
+    "4:5": "index-4x5.html",
+    "1:1": "index-1x1.html"
+  },
+  "duration_s": 9,
+  "scenes": [
+    {
+      "id": "shot-1",
+      "start_s": 0,
+      "duration_s": 3,
+      "media_variable": "scene_1_media"
+    },
+    {
+      "id": "shot-2",
+      "start_s": 3,
+      "duration_s": 3,
+      "media_variable": "scene_2_media"
+    },
+    {
+      "id": "shot-3",
+      "start_s": 6,
+      "duration_s": 3
+    }
+  ],
+  "variables": [
+    {
+      "id": "scene_1_media",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "label": "Shot 1 footage",
+      "default": "assets/placeholder/broll-placeholder-1.mp4",
+      "source": "asset_role:broll_clip#scene_1",
+      "description": "Muted. >= 3 s."
+    },
+    {
+      "id": "scene_1_kicker",
+      "type": "string",
+      "label": "Shot 1 kicker",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_1_text",
+      "type": "string",
+      "label": "Shot 1 text",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_1_sub",
+      "type": "string",
+      "label": "Shot 1 second line",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_1_pos",
+      "type": "enum",
+      "options": [
+        {
+          "value": "top",
+          "label": "top"
+        },
+        {
+          "value": "upper_left",
+          "label": "upper left"
+        },
+        {
+          "value": "center",
+          "label": "center"
+        },
+        {
+          "value": "lower_left",
+          "label": "lower left"
+        },
+        {
+          "value": "bottom",
+          "label": "bottom"
+        }
+      ],
+      "label": "Shot 1 text position",
+      "default": "lower_left",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_1_text_in",
+      "type": "number",
+      "label": "Shot 1 text in (s)",
+      "default": 0.3,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_1_text_out",
+      "type": "number",
+      "label": "Shot 1 text out (s)",
+      "default": 3,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_1_focus",
+      "type": "number",
+      "label": "Shot 1 crop focus (0-100)",
+      "default": 50,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_media",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "label": "Shot 2 footage",
+      "default": "assets/placeholder/broll-placeholder-2.mp4",
+      "source": "asset_role:broll_clip#scene_2",
+      "description": "Muted. >= 3 s."
+    },
+    {
+      "id": "scene_2_kicker",
+      "type": "string",
+      "label": "Shot 2 kicker",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_text",
+      "type": "string",
+      "label": "Shot 2 text",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_sub",
+      "type": "string",
+      "label": "Shot 2 second line",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_pos",
+      "type": "enum",
+      "options": [
+        {
+          "value": "top",
+          "label": "top"
+        },
+        {
+          "value": "upper_left",
+          "label": "upper left"
+        },
+        {
+          "value": "center",
+          "label": "center"
+        },
+        {
+          "value": "lower_left",
+          "label": "lower left"
+        },
+        {
+          "value": "bottom",
+          "label": "bottom"
+        }
+      ],
+      "label": "Shot 2 text position",
+      "default": "lower_left",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_text_in",
+      "type": "number",
+      "label": "Shot 2 text in (s)",
+      "default": 0.3,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_text_out",
+      "type": "number",
+      "label": "Shot 2 text out (s)",
+      "default": 3,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_2_focus",
+      "type": "number",
+      "label": "Shot 2 crop focus (0-100)",
+      "default": 50,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_3_kicker",
+      "type": "string",
+      "label": "Shot 3 kicker",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_3_text",
+      "type": "string",
+      "label": "Shot 3 text",
+      "default": "Title",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_3_sub",
+      "type": "string",
+      "label": "Shot 3 second line",
+      "default": "",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_3_cta",
+      "type": "string",
+      "label": "Shot 3 call to action",
+      "default": "",
+      "source": "brief.approved_copy.cta_text",
+      "required": false
+    },
+    {
+      "id": "scene_3_pos",
+      "type": "enum",
+      "options": [
+        {
+          "value": "top",
+          "label": "top"
+        },
+        {
+          "value": "upper_left",
+          "label": "upper left"
+        },
+        {
+          "value": "center",
+          "label": "center"
+        },
+        {
+          "value": "lower_left",
+          "label": "lower left"
+        },
+        {
+          "value": "bottom",
+          "label": "bottom"
+        }
+      ],
+      "label": "Shot 3 text position",
+      "default": "center",
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_3_text_in",
+      "type": "number",
+      "label": "Shot 3 text in (s)",
+      "default": 0.3,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "scene_3_text_out",
+      "type": "number",
+      "label": "Shot 3 text out (s)",
+      "default": 3,
+      "source": "structure",
+      "required": false
+    },
+    {
+      "id": "music_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "audio",
+      "label": "Music bed",
+      "default": "assets/placeholder/music-placeholder-30s.m4a",
+      "source": "asset_role:music",
+      "required": false
+    },
+    {
+      "id": "brand_accent",
+      "type": "color",
+      "label": "Brand accent",
+      "default": "#f0a030",
+      "source": "brand.colors.accent"
+    }
+  ]
+}

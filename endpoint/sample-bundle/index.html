@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait"
+  data-composition-variables='[
+    {"id":"headline","type":"string","label":"Headline","default":"Meet the new way to work"},
+    {"id":"cta","type":"string","label":"CTA","default":"Get started"},
+    {"id":"brandColor","type":"color","label":"Brand color","default":"#7a005d"}
+  ]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      :root { --brandColor: #7a005d; --ink: #fff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #111; }
+      #root { position: relative; width: 1080px; height: 1920px; font-family: Inter, sans-serif; background: var(--brandColor); }
+      #bg { position: absolute; inset: 0; background: linear-gradient(180deg, var(--brandColor) 0%, #000 140%); }
+      #hero { position: absolute; left: 140px; top: 620px; width: 800px; height: 1000px; object-fit: cover; border-radius: 40px; }
+      #headline { position: absolute; left: 90px; top: 200px; width: 900px; color: var(--ink); font-size: 96px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+      #ctaWrap { position: absolute; left: 240px; top: 1660px; width: 600px; height: 130px; border-radius: 65px; background: #fff; display: flex; align-items: center; justify-content: center; }
+      #cta { color: var(--brandColor); font-size: 52px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+      <div id="bg" class="clip" data-start="0" data-duration="4" data-track-index="0"></div>
+      <img id="hero" class="clip" data-start="0" data-duration="4" data-track-index="1" src="assets/product.jpg" alt="" />
+      <h1 id="headline" class="clip" data-start="0" data-duration="4" data-track-index="2" data-var-text="headline">Meet the new way to work</h1>
+      <div id="ctaWrap" class="clip" data-start="0" data-duration="4" data-track-index="3"><span id="cta" data-var-text="cta">Get started</span></div>
+    </div>
+    <script>
+      const v = window.__hyperframes.getVariables();
+      document.documentElement.style.setProperty("--brandColor", v.brandColor);
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#headline", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+      tl.fromTo("#hero", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 0.5);
+      tl.fromTo("#ctaWrap", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.6)" }, 1.6);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

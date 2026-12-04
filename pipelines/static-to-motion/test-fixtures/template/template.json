@@ -1,0 +1,172 @@
+{
+  "name": "static-to-motion-standin",
+  "workflow": "static-to-motion",
+  "version": "0.1.0-standin",
+  "roots": {
+    "9:16": "index.html",
+    "4:5": "index-4x5.html",
+    "1:1": "index-1x1.html"
+  },
+  "duration_s": 8,
+  "scenes": [
+    {
+      "id": "main",
+      "start_s": 0,
+      "duration_s": 8
+    }
+  ],
+  "variables": [
+    {
+      "id": "headline",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.headline",
+      "required": true
+    },
+    {
+      "id": "subhead",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.subhead",
+      "required": false
+    },
+    {
+      "id": "body",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.body",
+      "required": false
+    },
+    {
+      "id": "offer",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.offer",
+      "required": false
+    },
+    {
+      "id": "signoff",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.extra.signoff",
+      "required": false
+    },
+    {
+      "id": "cta_text",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.cta_text",
+      "required": true
+    },
+    {
+      "id": "disclosure",
+      "type": "string",
+      "media": false,
+      "source": "brief.approved_copy.disclosure",
+      "required": false
+    },
+    {
+      "id": "brand_primary",
+      "type": "color",
+      "media": false,
+      "source": "brand.colors.primary",
+      "required": true
+    },
+    {
+      "id": "brand_accent",
+      "type": "color",
+      "media": false,
+      "source": "brand.colors.accent",
+      "required": true
+    },
+    {
+      "id": "brand_text",
+      "type": "color",
+      "media": false,
+      "source": "brand.colors.text",
+      "required": true
+    },
+    {
+      "id": "headline_color",
+      "type": "color",
+      "media": false,
+      "source": "derived:headline_color",
+      "required": true
+    },
+    {
+      "id": "palette_1",
+      "type": "color",
+      "media": false,
+      "source": "analysis.palette[0]",
+      "required": true
+    },
+    {
+      "id": "palette_2",
+      "type": "color",
+      "media": false,
+      "source": "analysis.palette[1]",
+      "required": true
+    },
+    {
+      "id": "palette_3",
+      "type": "color",
+      "media": false,
+      "source": "analysis.palette[2]",
+      "required": true
+    },
+    {
+      "id": "copy_scale",
+      "type": "number",
+      "media": false,
+      "source": "derived:copy_scale",
+      "required": true
+    },
+    {
+      "id": "treatment",
+      "type": "enum",
+      "media": false,
+      "source": "params.treatment",
+      "required": true
+    },
+    {
+      "id": "logo_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "image",
+      "source": "asset_role:logo_cutout",
+      "required": false
+    },
+    {
+      "id": "background_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "image",
+      "source": "asset_role:background_plate",
+      "required": true
+    },
+    {
+      "id": "background_alt_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "image",
+      "source": "asset_role:background_alt",
+      "required": false
+    },
+    {
+      "id": "background_video_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "video",
+      "source": "asset_role:background_clip",
+      "required": false
+    },
+    {
+      "id": "product_src",
+      "type": "string",
+      "media": true,
+      "media_kind": "image",
+      "source": "asset_role:product_cutout",
+      "required": true
+    }
+  ]
+}

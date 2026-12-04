@@ -1,0 +1,288 @@
+/* Rippling brand kit for Ripple Studio (Hyperframes 0.9.13).
+ *
+ * Linked from every template root as assets/brand/brand.css (the build script copies
+ * packages/compositions/brand/ into each template's assets/brand/).
+ *
+ * Two kinds of custom properties:
+ *  - --rp-*            static tokens (type scale, radii, neutrals, motion durations).
+ *  - --brand_primary … composition variables. The runtime sets them from the root's
+ *                      data-composition-variables; use them DIRECTLY (var(--brand_primary, #7a005d)),
+ *                      never through an alias declared on :root (the alias would resolve before the
+ *                      runtime value exists on the composition root).
+ *
+ * Aspect-aware: each root sets <html data-aspect="9x16|4x5|1x1">; the type scale and safe insets
+ * switch on that attribute so one scene file lays out for all three canvases.
+ * IMPORTANT: the runtime scopes a scene's/block's <style> under its host, so html[...] selectors only
+ * work in ROOT-level CSS (this file, a root <style>). Scenes read aspect-specific values through custom
+ * properties defined here or in the template root.
+ */
+
+@import url("project.css"); /* per-project font stack (+ uploaded @font-face), written by the compose stage */
+
+/* Inter (SIL OFL 1.1, see fonts/LICENSE-Inter-OFL.txt), variable weight 100-900, Latin + Latin Ext.
+ * Rippling's own typeface is proprietary; Inter is the licensed stand-in. Swap the files and
+ * family name here to change the brand font everywhere. Bundled locally: the renderer has no network. */
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* ---- colour: Rippling reference palette. Templates and blocks use the brand_* variables (per project), never
+   these, except neutral greys. Kept for the brand-preview reel. ---- */
+  --rp-plum: #7a005d;          /* primary: headlines, end card ground, buttons */
+  --rp-plum-deep: #4a0039;     /* gradient floor, dark scrims */
+  --rp-wine: #840c4d;          /* warm end of the offer gradient */
+  --rp-magenta: #9c3b7d;
+  --rp-lilac: #e7afef;         /* secondary: highlight, soft grounds */
+  --rp-lilac-soft: #f6e3f7;
+  --rp-orange: #f0a030;        /* accent: offer gradient, badges */
+  --rp-peach: #f5d7a7;
+  --rp-cream: #f3f0eb;         /* UI-card page ground */
+  --rp-white: #ffffff;
+  --rp-ink: #1b1b1f;           /* body text */
+  --rp-ink-2: #4a4550;         /* secondary text (AA on white and cream) */
+  --rp-hair: rgba(27, 27, 31, 0.1);
+  --rp-success: #1f9d62;
+
+  /* ---- type ---- */
+  --rp-font: var(--brand_font_stack, "Inter", "Noto Sans JP", system-ui, sans-serif); /* brand font: project.css */
+  --rp-track-tight: -0.035em;   /* headlines */
+  --rp-track: -0.015em;         /* body */
+  --rp-lh-tight: 1.04;
+  --rp-lh: 1.22;
+
+  /* type scale + safe area: 9:16 defaults (1080x1920) */
+  --rp-fs-hero: 150px;   /* kinetic single words */
+  --rp-fs-h1: 104px;     /* headline */
+  --rp-fs-h2: 72px;      /* section line / captions over footage */
+  --rp-fs-h3: 52px;
+  --rp-fs-body: 46px;
+  --rp-fs-ui: 34px;      /* UI-card rows */
+  --rp-fs-small: 30px;
+  --rp-fs-fine: 28px;    /* legal fine print: 28 px is the phone reading floor */
+  --rp-fs-ui-sm: 28px;   /* secondary UI-card text, never below the floor */
+  --rp-pad: 84px;        /* horizontal safe inset */
+  --rp-safe-top: 190px;  /* clear of platform status / search UI */
+  --rp-safe-bottom: 420px; /* clear of caption / CTA rail on Reels/TikTok */
+  --rp-card-w: 900px;    /* UI-card width */
+  --rp-ec-logo-w: 720px; /* end-card logo width (approved logo is ~7:1, set width only) */
+  --rp-ec-gap: 110px;    /* end-card vertical rhythm */
+
+  /* ---- shape ---- */
+  --rp-r-xs: 10px;
+  --rp-r-sm: 18px;
+  --rp-r-md: 28px;
+  --rp-r-lg: 44px;       /* footage windows */
+  --rp-r-pill: 999px;
+  /* --rp-shadow-card lives on .rp-card: a :root alias would resolve before the brand variables exist. */
+  --rp-shadow-soft: 0 12px 36px rgba(27, 27, 31, 0.12);
+
+  /* ---- motion (seconds; GSAP eases live in motion.js as RP.ease) ---- */
+  --rp-dur-in: 0.6;
+  --rp-dur-out: 0.32;
+  --rp-dur-cut: 0.18;
+  --rp-stagger-word: 0.08;
+  --rp-stagger-row: 0.07;
+}
+
+html[data-aspect="4x5"] {
+  --rp-fs-hero: 132px;
+  --rp-fs-h1: 88px;
+  --rp-fs-h2: 62px;
+  --rp-fs-h3: 46px;
+  --rp-fs-body: 40px;
+  --rp-fs-ui: 30px;
+  --rp-fs-small: 28px;
+  --rp-fs-fine: 28px;
+  --rp-pad: 72px;
+  --rp-safe-top: 72px;
+  --rp-safe-bottom: 96px;
+  --rp-card-w: 820px;
+  --rp-ec-logo-w: 620px;
+  --rp-ec-gap: 80px;
+}
+
+html[data-aspect="1x1"] {
+  --rp-fs-hero: 120px;
+  --rp-fs-h1: 80px;
+  --rp-fs-h2: 56px;
+  --rp-fs-h3: 42px;
+  --rp-fs-body: 36px;
+  --rp-fs-ui: 28px;
+  --rp-fs-small: 28px;
+  --rp-fs-fine: 28px;
+  --rp-pad: 64px;
+  --rp-safe-top: 60px;
+  --rp-safe-bottom: 72px;
+  --rp-card-w: 720px;
+  --rp-ec-logo-w: 540px;
+  --rp-ec-gap: 60px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Shared component classes (used inside scene and block files)
+ * ------------------------------------------------------------------------- */
+
+.rp-type {
+  font-family: var(--rp-font);
+  letter-spacing: var(--rp-track);
+  line-height: var(--rp-lh);
+  color: var(--brand_text, #1b1b1f);
+}
+.rp-headline {
+  text-wrap: balance;
+  font-family: var(--rp-font);
+  font-weight: 700;
+  font-size: var(--rp-fs-h1);
+  line-height: var(--rp-lh-tight);
+  letter-spacing: var(--rp-track-tight);
+  color: var(--brand_primary, #7a005d);
+}
+.rp-body {
+  font-family: var(--rp-font);
+  font-weight: 450;
+  font-size: var(--rp-fs-body);
+  line-height: var(--rp-lh);
+  letter-spacing: var(--rp-track);
+  color: var(--brand_text, #1b1b1f);
+}
+.rp-body b,
+.rp-body strong { font-weight: 750; }
+.rp-fine {
+  font-family: var(--rp-font);
+  font-size: var(--rp-fs-fine);
+  line-height: 1.35;
+  color: var(--rp-ink-2);
+}
+
+/* CTA button: solid plum pill, white label, optional arrow */
+.rp-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.62em 1.3em 0.66em;
+  border-radius: var(--rp-r-pill);
+  background: var(--brand_primary, #7a005d);
+  color: #fff;
+  font-family: var(--rp-font);
+  font-weight: 650;
+  font-size: var(--rp-fs-h3);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--brand_primary_deep, #4a0039) 28%, transparent);
+}
+.rp-cta--light {
+  background: #fff;
+  color: var(--brand_primary, #7a005d);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+.rp-cta__arrow { width: 0.8em; height: 0.8em; flex: none; }
+
+/* Incentive badge: round plum sticker with an accent ring (white type stays AA on it) */
+.rp-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, var(--brand_primary_light, #a8327f) 0%, var(--brand_primary, #7a005d) 55%, var(--brand_primary_deep, #4a0039) 100%);
+  color: #fff;
+  font-family: var(--rp-font);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--brand_primary_deep, #4a0039) 40%, transparent), 0 0 0 7px var(--brand_accent, #f0a030), inset 0 0 0 5px rgba(255, 255, 255, 0.22);
+}
+
+/* White UI card (product UI style: cream page, white rows, plum header strip) */
+.rp-card {
+  position: relative;
+  background: #fff;
+  border-radius: var(--rp-r-md);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--brand_primary_deep, #4a0039) 18%, transparent), 0 4px 14px rgba(27, 27, 31, 0.08);
+  font-family: var(--rp-font);
+  color: var(--rp-ink);
+  overflow: hidden;
+}
+.rp-card__bar {
+  height: 54px;
+  background: var(--brand_primary, #7a005d);
+  display: flex;
+  align-items: center;
+  padding: 0 26px;
+}
+.rp-card__bar i {
+  display: block; width: 26px; height: 18px; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Big social caption (UGC / over footage): white, heavy, dark plum shadow for any footage */
+.rp-caption {
+  font-family: var(--rp-font);
+  font-weight: 800;
+  font-size: var(--rp-fs-h2);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 3px 0 color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 55%, transparent), 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+.rp-caption .rp-hl { color: var(--brand_secondary, #e7afef); }
+
+/* TikTok-style text box (white rounded box, black type), used for UGC headlines */
+.rp-textbox {
+  display: inline-block;
+  background: #fff;
+  color: #111;
+  font-family: var(--rp-font);
+  font-weight: 700;
+  font-size: var(--rp-fs-h3);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  padding: 0.28em 0.55em 0.32em;
+  border-radius: 0.32em;
+  text-align: center;
+}
+
+/* Small pill (labels, location chips, disclosure) */
+.rp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.42em 0.9em 0.46em;
+  border-radius: var(--rp-r-pill);
+  font-family: var(--rp-font);
+  font-weight: 600;
+  font-size: var(--rp-fs-small);
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--rp-ink);
+}
+.rp-pill--dark { background: color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 62%, transparent); color: #fff; }
+.rp-pill__dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--brand_primary, #7a005d); }
+
+
+/* ---------------------------------------------------------------------------
+ * Per-project brand switches (root-level, so they reach scenes and blocks).
+ * RP.publish() mirrors the brand_show_logo / brand_end_card variables onto <html data-v-*>.
+ * ------------------------------------------------------------------------- */
+html[data-v-brand-show-logo="false"] .rp-brand-logo { display: none !important; }
+html[data-v-brand-end-card="cta"] #ec-line,
+html[data-v-brand-end-card="cta"] #ec-logo-wrap,
+html[data-v-brand-end-card="cta"] #ec-tagline { display: none !important; }

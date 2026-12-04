@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" preserveAspectRatio="xMidYMax slice">
+  <!-- Neutral default background layer. Pipelines replace it with the analyzed background layer (background_src). -->
+  <defs>
+    <radialGradient id="glow" cx="760" cy="1250" r="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9a9aa6"/>
+      <stop offset="1" stop-color="#ececf0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#glow)"/>
+</svg>

@@ -1,0 +1,3 @@
+node_modules/
+test-fixtures/template/assets/*.mp4
+test-fixtures/template/assets/*.mp3

@@ -1,0 +1,21 @@
+{
+  "preset_id": "rippling",
+  "name": "Rippling",
+  "colors": {
+    "primary": "#7a005d",
+    "secondary": "#e7afef",
+    "accent": "#f0a030",
+    "background": "#ffffff",
+    "text": "#1b1b1f",
+    "primary_deep": "#4a0039",
+    "primary_light": "#a8327f"
+  },
+  "fonts": { "heading": "Inter", "body": "Inter" },
+  "logo_asset": "logo/rippling-logo.png",
+  "logo_asset_inverse": "logo/rippling-logo-inverse.png",
+  "tone": "Confident, plain-spoken and a little playful. Short declarative lines, product truth over hype, one idea per frame.",
+  "tagline": "Global HR & Payroll · IT · Finance",
+  "website": "rippling.com",
+  "cta_text": "Book a demo",
+  "end_card": "full"
+}

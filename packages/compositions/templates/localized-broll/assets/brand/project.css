@@ -1,0 +1,3 @@
+/* Default per-project brand stylesheet (Inter). The compose stage overwrites assets/brand/project.css per project
+   with the brand font stack (and an uploaded font's @font-face): core brandCss(). */
+:root { --brand_font_stack: "Inter", "Noto Sans JP", system-ui, sans-serif; }

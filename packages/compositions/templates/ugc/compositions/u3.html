@@ -1,0 +1,28 @@
+<!--
+  ugc / u3 (8-12 s): Presenter beat 3 (2015 half: monochrome).
+  Binds scene_3_media (presenter clip WITH its own audio: lip-synced voice), caption_3, year_then.
+  Behaviour comes from window.UGC.beat (root index.html): jump-cut punch-in at the beat midpoint,
+  2015/2026 year chip + monochrome only when format = "2015-vs-2026", big 3-word caption groups.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: var(--rp-cream); }
+  </style>
+  <div id="root" data-composition-id="u3">
+    <div class="ug-frame" id="u3-frame">
+      <div class="ug-move" id="u3-move">
+        <video id="u3-video" class="clip ug-media" data-start="0" data-duration="4" data-track-index="0" playsinline
+          data-has-audio="true" data-var-src="scene_3_media" src="assets/placeholder/presenter-placeholder-3.mp4"></video>
+      </div>
+      <div class="ug-mono" id="u3-mono"></div>
+    </div>
+    <div class="ug-chip ug-chip--then" id="u3-chip" data-var-text="year_then">2015</div>
+    <div class="ug-caps" id="u3-caps" data-rp-var="caption_3"></div>
+  </div>
+  <script>
+    (function () {
+      var tl = UGC.beat({ id: "u3", n: 3, era: "then", dur: 4, caption: RP.get("caption_3", ""), words: RP.get("caption_3_words", ""), captionEnd: 3.85 });
+      window.__timelines["u3"] = tl;
+    })();
+  </script>
+</template>

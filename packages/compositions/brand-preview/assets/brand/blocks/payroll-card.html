@@ -1,0 +1,71 @@
+<!--
+  Rippling UI card: payroll run (brand block). Transparent root.
+  Host id / data-composition-id: rp-ui-payroll.  src: assets/brand/blocks/payroll-card.html
+  Binds ROOT variables: payroll_title, payroll_amount, payroll_meta, payroll_status, brand_primary.
+  payroll_amount is shown as-is (e.g. "$248,310.42"); its leading digits count up from 0 when the
+  value parses as a number with an optional currency prefix, otherwise it just fades in.
+  Placement: centred in the frame; host style vars --blk-y (push down), --blk-pad-l / --blk-pad-r (shift sideways), --rp-card-w (card width). Beat: lands, counts (0.5-1.7 s), status flips at 1.9 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #pr-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--blk-y, 0px) var(--blk-pad-r, 0px) 0 var(--blk-pad-l, 0px); }
+    #pr-card { width: calc(var(--rp-card-w) * 0.92); }
+    #pr-body { padding: 34px 38px 36px; }
+    #pr-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    #pr-title { font-weight: 650; font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.92)); color: var(--rp-ink-2); }
+    #pr-status {
+      display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px;
+      font-weight: 650; font-size: var(--rp-fs-ui-sm); background: color-mix(in srgb, var(--brand_secondary, #e7afef) 37%, #fff); color: var(--brand_primary, #7a005d);
+    }
+    #pr-status i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; display: block; }
+    #pr-amount { margin-top: 18px; font-weight: 750; font-size: calc(var(--rp-fs-ui) * 2.3); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+    #pr-meta { margin-top: 14px; font-size: max(var(--rp-fs-ui-sm), calc(var(--rp-fs-ui) * 0.72)); color: var(--rp-ink-2); }
+    #pr-bars { margin-top: 30px; display: flex; align-items: flex-end; gap: 12px; height: 120px; }
+    .pr-bar { flex: 1; border-radius: 8px 8px 3px 3px; background: var(--brand_secondary, #e7afef); transform-origin: bottom center; }
+    .pr-bar.on { background: var(--brand_primary, #7a005d); }
+  </style>
+  <div id="root" data-composition-id="rp-ui-payroll">
+    <div id="pr-stage">
+      <div id="pr-card" class="rp-card">
+        <div class="rp-card__bar"><i></i></div>
+        <div id="pr-body">
+          <div id="pr-top">
+            <div id="pr-title" data-var-text="payroll_title">Global payroll · Dec 15</div>
+            <div id="pr-status"><i></i><span id="pr-status-txt" data-var-text="payroll_status">Approved</span></div>
+          </div>
+          <div id="pr-amount">$248,310.42</div>
+          <div id="pr-meta" data-var-text="payroll_meta">142 employees · 6 countries · 0 errors</div>
+          <div id="pr-bars">
+            <div class="pr-bar" style="height: 46%"></div><div class="pr-bar" style="height: 58%"></div><div class="pr-bar" style="height: 52%"></div>
+            <div class="pr-bar" style="height: 70%"></div><div class="pr-bar" style="height: 64%"></div><div class="pr-bar on" style="height: 92%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = (window.RP && RP.ease) || { arrive: "expo.out", settle: "power4.out" };
+      var tl = gsap.timeline({ paused: true });
+      var amountEl = document.getElementById("pr-amount");
+      var raw = window.RP ? RP.get("payroll_amount", amountEl.textContent) : amountEl.textContent;
+      amountEl.textContent = raw;
+      tl.fromTo("#pr-card", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: E.arrive }, 0);
+      var m = /^([^0-9]*)([0-9][0-9,]*)(\.[0-9]+)?(.*)$/.exec(raw);
+      if (m) {
+        var target = parseInt(m[2].replace(/,/g, ""), 10);
+        var proxy = { v: 0 };
+        tl.fromTo(proxy, { v: 0 }, {
+          v: target, duration: 1.2, ease: "power3.out",
+          onUpdate: function () { amountEl.textContent = m[1] + Math.round(proxy.v).toLocaleString("en-US") + (m[3] || "") + (m[4] || ""); },
+        }, 0.5);
+      } else {
+        tl.fromTo(amountEl, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.5);
+      }
+      tl.fromTo(".pr-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: E.settle, stagger: 0.06 }, 0.45);
+      tl.fromTo("#pr-status", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)" }, 1.9);
+      window.__timelines["rp-ui-payroll"] = tl;
+    })();
+  </script>
+</template>

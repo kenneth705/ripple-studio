@@ -1,0 +1,159 @@
+<!--
+  Brand end card (brand block; colours, logo, tagline and font come from the project's brand). Mount from a template root:
+    <div id="rp-end-card" data-composition-id="rp-end-card"
+         data-composition-src="assets/brand/blocks/end-card.html"
+         data-start="27" data-duration="3" data-track-index="9" data-track-kind="graphics"
+         data-width="1080" data-height="1920"></div>
+  Binds ROOT variables (declare them on the root, never here, or root values stop flowing in):
+    end_line, end_tagline, cta_text, cta_url, logo_inverse_src, brand_primary (+ optional brand_secondary, brand_accent,
+    brand_text, logo_src, brand_show_logo, brand_end_card). end_line, end_tagline and cta_url are optional: "" hides that row.
+    On a light brand_primary (white text below 3:1, or below 4.5:1 where the brand text colour reads better) the card
+    switches to brand_text type, the primary logo and a dark CTA; small rows (tagline, URL) are kept at >= 4.5:1.
+  Brand ground floods up, the line lands word by word, the wordmark wipes on, CTA settles.
+  Text starts after the 0.55 s flood: end the outgoing scene by then. Slot >= 3.4 s so the CTA holds 2 s.
+-->
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #ec-ground {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(120% 70% at 85% 105%, color-mix(in srgb, var(--brand_secondary, #e7afef) 28%, transparent) 0%, color-mix(in srgb, var(--brand_secondary, #e7afef) 0%, transparent) 60%),
+        radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--brand_accent, #f0a030) 16%, transparent) 0%, color-mix(in srgb, var(--brand_accent, #f0a030) 0%, transparent) 55%),
+        var(--brand_primary, #7a005d);
+    }
+    #ec-stack {
+      position: absolute;
+      inset: 0;
+      padding: var(--rp-safe-top) var(--rp-pad) var(--rp-safe-bottom);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0;
+    }
+    #ec-line {
+      font-family: var(--rp-font);
+      font-weight: 700;
+      font-size: var(--rp-fs-h1);
+      line-height: var(--rp-lh-tight);
+      letter-spacing: var(--rp-track-tight);
+      color: #fff;
+      max-width: 15ch;
+      text-wrap: balance;
+      margin-bottom: var(--rp-ec-gap);
+    }
+    #ec-logo-wrap {
+      width: var(--rp-ec-logo-w);
+      overflow: visible;
+    }
+    .ec-logo-img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #ec-tagline {
+      margin-top: 0.9em;
+      font-family: var(--rp-font);
+      font-weight: 500;
+      font-size: var(--rp-fs-small);
+      letter-spacing: 0.01em;
+      color: rgba(255, 255, 255, 0.86);
+      white-space: nowrap;
+    }
+    #ec-cta-row {
+      margin-top: calc(var(--rp-ec-gap) * 1.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55em;
+      font-size: var(--rp-fs-small);
+    }
+    #ec-url {
+      font-family: var(--rp-font);
+      font-weight: 500;
+      font-size: var(--rp-fs-small);
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.01em;
+    }
+  </style>
+  <div id="root" data-composition-id="rp-end-card">
+    <div id="ec-ground"></div>
+    <div id="ec-stack">
+      <div id="ec-line" data-var-text="end_line">Rule your business.</div>
+      <div id="ec-logo-wrap" class="rp-brand-logo">
+        <img id="ec-logo" class="ec-logo-img" data-var-src="logo_inverse_src" src="assets/brand/logo/rippling-logo-inverse.png" alt="Logo" />
+        <img id="ec-logo-light" class="ec-logo-img" data-var-src="logo_src" src="assets/brand/logo/rippling-logo.png" alt="Logo" style="display: none" />
+      </div>
+      <div id="ec-tagline" data-var-text="end_tagline">Global HR &amp; Payroll · IT · Finance</div>
+      <div id="ec-cta-row">
+        <div id="ec-cta" class="rp-cta rp-cta--light">
+          <span id="ec-cta-label" data-var-text="cta_text">Book a demo</span>
+          <svg class="rp-cta__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </div>
+        <div id="ec-url" data-var-text="cta_url">rippling.com</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = (window.RP && RP.ease) || { arrive: "expo.out", settle: "power4.out", move: "power2.inOut" };
+      var tl = gsap.timeline({ paused: true });
+      var line = document.getElementById("ec-line");
+      var words = window.RP ? RP.splitWords(line, RP.get("end_line", line.textContent)) : [line];
+      // Optional lines: a variable set to "" (no end line / tagline / URL for this ad) takes that row out of the stack,
+      // so the card stays centred on what is there (logo, CTA) instead of showing a blank line.
+      if (window.RP) {
+        var vars = RP.vars();
+        [["end_line", "ec-line"], ["end_tagline", "ec-tagline"], ["cta_url", "ec-url"]].forEach(function (p) {
+          if (p[0] in vars && !String(vars[p[0]] == null ? "" : vars[p[0]]).trim()) document.getElementById(p[1]).style.display = "none";
+        });
+      }
+
+      // Colour flood from the bottom edge (cause: the previous scene hands over to the brand ground).
+      tl.fromTo("#ec-ground", { clipPath: "inset(100% 0% 0% 0% round 0px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 0.55, ease: E.move }, 0);
+      // Line: per-word blur-in, no translate.
+      tl.fromTo(words, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out", stagger: 0.08 }, 0.58);
+      // Wordmark wipes on left to right with a short blur.
+      tl.fromTo(".ec-logo-img", { clipPath: "inset(0% 100% 0% 0%)", filter: "blur(6px)" }, { clipPath: "inset(0% 0% 0% 0%)", filter: "blur(0px)", duration: 0.7, ease: E.arrive }, 0.8);
+      tl.fromTo("#ec-tagline", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: E.settle }, 1.0);
+      tl.fromTo("#ec-cta", { opacity: 0, y: 30, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: E.arrive }, 1.1);
+      tl.fromTo("#ec-url", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 1.25);
+      // Type that reads on the brand ground (mirrors core brand.endCardInks): white when it does (line >= 3:1 as
+      // large type; tagline / URL >= 4.5:1, made solid white when the translucent white falls short); else the
+      // brand's text colour, the primary logo and a dark CTA when that reads better.
+      if (window.RP && RP.contrast) {
+        var ground = RP.get("brand_primary", "#7a005d");
+        var white = RP.contrast(ground, "#ffffff");
+        var ink = RP.pickReadable(ground, [RP.get("brand_text", "#1b1b1f"), "#1b1b1f"]);
+        var inkC = RP.contrast(ground, ink);
+        if (white < 3 || (white < 4.5 && inkC >= 4.5 && inkC > white)) {
+          document.getElementById("ec-stack").style.color = ink;
+          ["ec-line", "ec-tagline", "ec-url"].forEach(function (id) { document.getElementById(id).style.color = ink; });
+          var cta = document.getElementById("ec-cta");
+          cta.style.background = ink;
+          cta.style.color = ground;
+          // The brand's primary (coloured / dark) logo instead of the white one, when the root declares logo_src.
+          if (RP.get("logo_src", "")) {
+            document.getElementById("ec-logo").style.display = "none";
+            document.getElementById("ec-logo-light").style.display = "block";
+          }
+        } else {
+          // Translucent white over the ground, as the eye sees it: mix toward white by the alpha.
+          var soft = function (a) {
+            var n = parseInt(String(ground).replace("#", "").slice(0, 6), 16) || 0;
+            return "#" + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { return ("0" + Math.round(v + (255 - v) * a).toString(16)).slice(-2); }).join("");
+          };
+          [["ec-tagline", 0.86], ["ec-url", 0.78]].forEach(function (p) { if (RP.contrast(ground, soft(p[1])) < 4.5) document.getElementById(p[0]).style.color = "#ffffff"; });
+        }
+      }
+      window.__timelines["rp-end-card"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,168 @@
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.title {
+  flex: none;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  writing-mode: horizontal-tb;
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+  line-height: 1.2;
+  max-width: 56px;
+}
+.flow { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.stage { display: flex; flex-direction: column; gap: 3px; flex: none; }
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.count {
+  min-width: 15px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0;
+}
+.arrow { flex: none; color: var(--border-strong); margin-top: 13px; }
+@media (max-width: 1600px) { .title { display: none; } }
+.nodes { display: flex; gap: 4px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  max-width: 112px;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+button.chip:hover { border-color: var(--border-strong); color: var(--text); }
+.chip.static { cursor: default; }
+.chip.compact { padding-right: 4px; gap: 3px; }
+.chip.current { border-color: var(--accent-ring); background: var(--accent-soft); color: var(--text); box-shadow: 0 0 0 1px var(--accent-ring); }
+.thumb { width: 24px; height: 24px; flex: none; border-radius: 5px; object-fit: cover; background: var(--media-bg); }
+.blank { display: inline-block; background: repeating-linear-gradient(135deg, var(--surface-3), var(--surface-3) 3px, var(--surface-2) 3px, var(--surface-2) 6px); }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted); }
+.dot.rendered { background: var(--ok); }
+.dot.running { background: var(--info); animation: pulse 1s ease-in-out infinite alternate; }
+.dot.failed { background: var(--err); }
+.dot.ready { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+/* Approved (step review): a small green tick in place of the status dot. */
+.tick { width: 13px; height: 13px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: var(--ok-soft); color: var(--ok); }
+@keyframes pulse { to { opacity: 0.35; } }
+.more { align-self: center; font-size: 11px; color: var(--muted); padding: 0 2px; }
+.make {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.make:hover:not(:disabled) { border-color: var(--accent-ring); border-style: solid; color: var(--text); background: var(--accent-soft); }
+.make:disabled { opacity: 0.5; cursor: progress; }
+.plus { font-size: 14px; line-height: 1; color: var(--accent-text); }
+.price { margin-left: 1px; padding: 1px 5px; border-radius: 6px; background: var(--surface-3); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.none { height: 30px; display: inline-flex; align-items: center; font-size: 12px; color: var(--muted); padding: 0 4px; }
+.error { flex: 0 1 auto; min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--err); }
+.note { flex: 0 1 auto; min-width: 0; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--warn); }
+/* Make motion: main action + treatment chevron joined as one control. */
+.split { display: inline-flex; }
+.splitMain { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.splitMore { margin-left: -1px; padding: 0 6px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.add {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.add:hover:not(:disabled) { border-style: solid; border-color: var(--accent-ring); background: var(--accent-soft); }
+.add:disabled { opacity: 0.5; cursor: progress; }
+.menu {
+  position: fixed;
+  z-index: 50;
+  width: 288px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.menuTitle { padding: 4px 8px 6px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.menuItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menuItem:hover,
+.menuItem:focus-visible { border-color: var(--accent-ring); background: var(--accent-soft); outline: none; }
+.menuLabel { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.menuDesc { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.tag { padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); font-size: 10px; font-weight: 500; }
+.again { width: 30px; padding: 0; justify-content: center; }
+.hint { flex: 0 1 auto; min-width: 0; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--muted); }
+/* The inline hint only fits on wide screens; the Make variants tooltip carries the same text. */
+@media (max-width: 1600px) { .hint { display: none; } }
+
+/* Master gate badge on the Master chip: Checking… / Ready / Needs work · N issues. */
+.gate { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.gate :global(.spinner) { width: 9px; height: 9px; }
+.gatePass { background: var(--ok-soft); color: var(--ok); }
+.gateFail { background: var(--err-soft); color: var(--err); }
+.gateBusy { background: var(--warn-soft); color: var(--warn); }

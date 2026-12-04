@@ -1,0 +1,37 @@
+<!--
+  localized-broll / s5 (19.5-24.5 s): scene_5_media (reprise of the market, e.g. the skyline) behind the
+  campaign line (headline), typed on word by word like the reference's "Your world on command."
+  A dip cut (3 frames at -40%) leads in. The end card floods up over the last 0.2 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #111; }
+    #s5-dip { position: absolute; inset: 0; background: #000; }
+    #s5-line {
+      position: absolute; left: var(--rp-pad); right: var(--rp-pad); top: 0; bottom: 0;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+    #s5-text { font-size: var(--rp-fs-h1); font-weight: 750; letter-spacing: -0.035em; text-wrap: balance; }
+  </style>
+  <div id="root" data-composition-id="s5">
+    <div class="br-move" id="s5-move">
+      <video id="s5-video" class="clip br-media" data-start="0" data-duration="5" data-track-index="0" muted playsinline
+        data-var-src="scene_5_media" src="assets/placeholder/broll-placeholder-5.mp4"></video>
+    </div>
+    <div class="br-scrim br-scrim--center" id="s5-scrim"></div>
+    <div id="s5-line"><div id="s5-text" class="rp-caption">Your world on command.</div></div>
+    <div id="s5-dip"></div>
+  </div>
+  <script>
+    (function () {
+      var E = RP.ease;
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s5-dip", { opacity: 0.4 }, { opacity: 0, duration: 0.1, ease: "none" }, 0);
+      tl.fromTo("#s5-move", { scale: 1.0 }, { scale: 1.1, duration: 5, ease: "power1.inOut" }, 0);
+      tl.fromTo("#s5-scrim", { opacity: 0.2 }, { opacity: 0.75, duration: 0.8, ease: "power2.out" }, 0.4);
+      var words = RP.splitWords(document.getElementById("s5-text"), RP.get("headline", "Your world on command."));
+      tl.fromTo(words, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out", stagger: 0.22 }, 0.7);
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

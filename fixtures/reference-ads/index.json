@@ -1,0 +1,98 @@
+[
+  {
+    "file": "hr-gift-card.jpg",
+    "name": "HR gift card (Notes-style)",
+    "kind": "static",
+    "width": 338,
+    "height": 600,
+    "aspect": "9:16",
+    "description": "Synthetic placeholder (grey gradient, text bars and a product silhouette). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "product-offer.jpg",
+    "name": "Earbuds offer",
+    "kind": "static",
+    "width": 480,
+    "height": 600,
+    "aspect": "4:5",
+    "description": "Synthetic placeholder (grey gradient, text bars and a product silhouette). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "device-offer.jpg",
+    "name": "Game Console offer (IT)",
+    "kind": "static",
+    "width": 338,
+    "height": 600,
+    "aspect": "9:16",
+    "description": "Synthetic placeholder (grey gradient, text bars and a product silhouette). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "simplify-onboarding.mp4",
+    "name": "Simplify onboarding",
+    "kind": "video",
+    "width": 360,
+    "height": 450,
+    "aspect": "4:5",
+    "duration_s": 15.0,
+    "description": "Synthetic placeholder (grey test card with a moving box and a sine tone). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "recruit-and-onboard.mp4",
+    "name": "Recruit and onboard",
+    "kind": "video",
+    "width": 360,
+    "height": 640,
+    "aspect": "9:16",
+    "duration_s": 15.0,
+    "description": "Synthetic placeholder (grey test card with a moving box and a sine tone). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "soc2-users-manual.mp4",
+    "name": "SOC 2 user's manual",
+    "kind": "video",
+    "width": 360,
+    "height": 640,
+    "aspect": "9:16",
+    "duration_s": 15.0,
+    "description": "Synthetic placeholder (grey test card with a moving box and a sine tone). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "your-world-on-command.mp4",
+    "name": "Your world on command",
+    "kind": "video",
+    "width": 360,
+    "height": 360,
+    "aspect": "1:1",
+    "duration_s": 30.0,
+    "description": "Synthetic placeholder (grey test card with a moving box and a sine tone). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "rule-your-business.mp4",
+    "name": "Rule your business",
+    "kind": "video",
+    "width": 360,
+    "height": 450,
+    "aspect": "4:5",
+    "duration_s": 30.0,
+    "description": "Synthetic placeholder (grey test card with a moving box and a sine tone). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  },
+  {
+    "file": "working-2015-vs-2026.mp4",
+    "name": "Working in 2015 vs 2026",
+    "kind": "video",
+    "width": 360,
+    "height": 640,
+    "aspect": "9:16",
+    "duration_s": 29.3,
+    "description": "Synthetic placeholder (grey test card with a moving box and a sine tone). Replace with your own sample ad.",
+    "confidence": "placeholder"
+  }
+]

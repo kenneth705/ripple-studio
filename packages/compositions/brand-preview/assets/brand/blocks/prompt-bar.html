@@ -1,0 +1,48 @@
+<!--
+  Rippling AI prompt bar (brand block), the frosted command field from "Your World on Command". Transparent root.
+  Host id / data-composition-id: rp-ui-prompt.  src: assets/brand/blocks/prompt-bar.html
+  Binds ROOT variables: prompt_text, brand_primary.
+  Placement: lower third by default; host style="--blk-y: -20%" moves it up (percent of frame height).
+  Beat: bar slides up (0-0.5 s), prompt types at ~20 chars/s from 0.5 s, send button lights when done.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #pb-stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--rp-safe-bottom) + 40px - var(--blk-y, 0%)); }
+    #pb-bar {
+      width: var(--rp-card-w); min-height: calc(var(--rp-fs-ui) * 2.9); border-radius: 30px;
+      display: flex; align-items: center; gap: 22px; padding: 18px 18px 18px 30px;
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(18px);
+      box-shadow: 0 22px 60px color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 28%, transparent), inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+      font-family: var(--rp-font);
+    }
+    #pb-spark { width: 40px; height: 40px; flex: none; }
+    #pb-text { flex: 1; font-size: var(--rp-fs-ui); font-weight: 500; color: var(--rp-ink); letter-spacing: -0.01em; line-height: 1.2; min-height: 1.2em; }
+    #pb-caret { display: inline-block; width: 3px; height: 1.05em; vertical-align: -0.15em; background: var(--brand_primary, #7a005d); margin-left: 2px; }
+    #pb-send { width: calc(var(--rp-fs-ui) * 1.9); height: calc(var(--rp-fs-ui) * 1.9); border-radius: 18px; flex: none; background: rgba(122, 0, 93, 0.25); display: flex; align-items: center; justify-content: center; }
+    #pb-send-on { position: absolute; inset: 0; border-radius: 18px; background: var(--brand_primary, #7a005d); }
+    #pb-send svg { width: 50%; height: 50%; position: relative; }
+  </style>
+  <div id="root" data-composition-id="rp-ui-prompt">
+    <div id="pb-stage">
+      <div id="pb-bar">
+        <svg id="pb-spark" viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10.5 14.2 12.7 12 19l-2.2-6.3L3.5 10.5l6.3-2.2z" fill="var(--brand_primary, #7a005d)" /></svg>
+        <div id="pb-text"><span id="pb-typed">Onboard Rama in Indonesia</span><i id="pb-caret"></i></div>
+        <div id="pb-send" style="position: relative"><div id="pb-send-on"></div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = (window.RP && RP.ease) || { arrive: "expo.out" };
+      var tl = gsap.timeline({ paused: true });
+      var typed = document.getElementById("pb-typed");
+      var text = window.RP ? RP.get("prompt_text", typed.textContent) : typed.textContent;
+      tl.fromTo("#pb-bar", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.55, ease: E.arrive }, 0);
+      var end = window.RP ? RP.typeOn(tl, typed, text, 0.5, 20) : 1.5;
+      tl.fromTo("#pb-send-on", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, end + 0.1);
+      tl.fromTo("#pb-caret", { opacity: 1 }, { opacity: 0, duration: 0.01 }, end + 0.3);
+      window.__timelines["rp-ui-prompt"] = tl;
+    })();
+  </script>
+</template>

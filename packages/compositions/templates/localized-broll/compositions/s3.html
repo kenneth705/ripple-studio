@@ -1,0 +1,31 @@
+<!--
+  localized-broll / s3 (9.5-14.5 s): scene_3_media, hard cut in on a settling punch; footage dims as the
+  onboarding checklist card (rp-ui-checklist host, 10.1 s) lands over it. caption_3 sits above the card.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #111; }
+    #s3-dim { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 55%, transparent) 0%, color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 35%, transparent) 45%, color-mix(in srgb, color-mix(in srgb, var(--brand_primary_deep, #4a0039) 36.5%, #000) 60%, transparent) 100%); }
+  </style>
+  <div id="root" data-composition-id="s3">
+    <div class="br-move" id="s3-move">
+      <video id="s3-video" class="clip br-media" data-start="0" data-duration="5" data-track-index="0" muted playsinline
+        data-var-src="scene_3_media" src="assets/placeholder/broll-placeholder-3.mp4"></video>
+    </div>
+    <div id="s3-dim"></div>
+    <div class="br-cap br-cap--high"><div id="s3-cap" class="rp-caption" data-var-text="caption_3">Onboarding, handled.</div></div>
+  </div>
+  <script>
+    (function () {
+      var E = RP.ease;
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s3-move", { scale: 1.1 }, { scale: 1.0, duration: 0.5, ease: E.arrive }, 0);
+      tl.to("#s3-move", { scale: 1.06, duration: 4.4, ease: "none" }, 0.55);
+      tl.fromTo("#s3-dim", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.4);
+      var words = RP.splitWords(document.getElementById("s3-cap"), RP.get("caption_3", "Onboarding, handled."));
+      tl.fromTo(words, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.08 }, 0.25);
+      tl.to(words, { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: E.exit, stagger: 0.03 }, 4.6);
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

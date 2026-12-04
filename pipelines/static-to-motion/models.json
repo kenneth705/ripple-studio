@@ -1,0 +1,28 @@
+{
+  "_comment": "Endpoint IDs picked with the fal MCP (recommend_model / get_model_schema, 2026-11-30) and copied exactly. Registered via the core `models` ctx override; `upscale` is not a core ModelTask so it is passed as endpoint_id. Env RIPPLE_MODEL_<TASK> still wins over this file. Prices are this account's rates from get_pricing; *_estimate_usd are per-call estimates used only when fal's response carries no cost.",
+  "models": {
+    "llm_vision": "openrouter/router/vision",
+    "upscale": "topaz/upscale/image/precision",
+    "segmentation": "fal-ai/sam-3/image",
+    "ocr": "fal-ai/florence-2-large/ocr-with-region",
+    "bg_removal": "fal-ai/birefnet/v2",
+    "image_edit": "fal-ai/nano-banana-pro/edit",
+    "image_to_video": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video"
+  },
+  "settings": {
+    "llm_vision": { "model": "google/gemini-3.8-flash", "reasoning": true, "temperature": 0, "max_tokens": 16000 },
+    "upscale": { "model": "Text Refine", "upscale_factor": 4, "output_format": "png", "face_enhancement": false },
+    "bg_removal": { "model": "General Use (Heavy)", "operating_resolution": "2048x2048", "output_format": "png", "refine_foreground": true },
+    "image_edit": { "resolution": "2K", "output_format": "png" },
+    "image_to_video": { "duration": "10", "cfg_scale": 0.5 }
+  },
+  "pricing": {
+    "openrouter/router/vision": { "unit": "units", "unit_price": 0.01, "per_call_estimate_usd": 0.03 },
+    "topaz/upscale/image/precision": { "unit": "units", "unit_price": 0.01, "per_call_estimate_usd": 0.08 },
+    "fal-ai/florence-2-large/ocr-with-region": { "unit": "requests", "per_call_estimate_usd": 0.001 },
+    "fal-ai/sam-3/image": { "unit": "requests", "per_call_estimate_usd": 0.005 },
+    "fal-ai/birefnet/v2": { "unit": "compute seconds", "unit_price": 0.000575, "per_call_estimate_usd": 0.003 },
+    "fal-ai/nano-banana-pro/edit": { "unit": "images", "unit_price": 0.15, "per_call_estimate_usd": 0.15 },
+    "fal-ai/kling-video/v2.5-turbo/pro/image-to-video": { "unit": "seconds", "unit_price": 0.07, "per_call_estimate_usd": 0.70 }
+  }
+}

@@ -1,0 +1,39 @@
+<!--
+  localized-broll / s1 (0-4.5 s): establishing B-roll (scene_1_media) with the brand lockup
+  (logo_inverse_src + end_tagline) over it. The location lower third is a separate host (rp-lower-third).
+  Shared classes (.br-*) live in the root <style>.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #111; }
+    #s1-lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 6%; }
+    #s1-logo { width: var(--rp-ec-logo-w); height: auto; display: block; filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.35)); }
+    #s1-tag { margin-top: 0.8em; font-family: var(--rp-font); font-weight: 500; font-size: var(--rp-fs-small); color: #fff; letter-spacing: 0.01em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45); }
+  </style>
+  <div id="root" data-composition-id="s1">
+    <div class="br-move" id="s1-move">
+      <video id="s1-video" class="clip br-media" data-start="0" data-duration="4.5" data-track-index="0" muted playsinline
+        data-var-src="scene_1_media" src="assets/placeholder/broll-placeholder-1.mp4"></video>
+    </div>
+    <div class="br-scrim br-scrim--center" id="s1-scrim"></div>
+    <div id="s1-lock">
+      <img id="s1-logo" class="rp-brand-logo" data-var-src="logo_inverse_src" src="assets/brand/logo/rippling-logo-inverse.png" alt="Logo" />
+      <div id="s1-tag" data-var-text="end_tagline">Global HR &amp; Payroll · IT · Finance</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var E = RP.ease;
+      var tl = gsap.timeline({ paused: true });
+      // Slow aerial push for the whole shot.
+      tl.fromTo("#s1-move", { scale: 1.12 }, { scale: 1.0, duration: 4.5, ease: "power1.out" }, 0);
+      tl.fromTo("#s1-scrim", { opacity: 0.8 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+      // Lockup is on screen from frame 0 (the hook), sharpening in, then clears for the location.
+      tl.fromTo("#s1-logo", { opacity: 0.4, filter: "blur(8px)", scale: 1.04 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.7, ease: E.arrive }, 0);
+      tl.fromTo("#s1-tag", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: E.settle }, 0.45);
+      tl.to(["#s1-logo", "#s1-tag"], { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: E.exit, stagger: 0.05 }, 3.3);
+      tl.to("#s1-scrim", { opacity: 0.25, duration: 0.6, ease: "power2.inOut" }, 3.3);
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>
