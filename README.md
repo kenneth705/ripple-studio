@@ -1,5 +1,7 @@
 # Ripple Studio
 
+**Snapshot: December 4, 2026**
+
 Ripple Studio is a creative studio for ads. You give it an ad (a static image, a Figma frame, a video, or a
 competitor's ad) plus a brand. It makes an editable master ad, then motion versions, localized B-roll and
 UGC-style talking-head videos from it, in three sizes (9:16, 4:5, 1:1).
